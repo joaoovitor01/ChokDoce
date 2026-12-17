@@ -333,7 +333,8 @@
       .filters select,
       .filters input,
       .field input,
-      .field select {
+      .field select,
+      .field textarea {
         border: 1px solid var(--line);
         border-radius: 8px;
         padding: 9px 10px;
@@ -470,9 +471,14 @@
         color: #647188;
       }
       .field input,
-      .field select {
+      .field select,
+      .field textarea {
         width: 100%;
         font-size: 13px;
+      }
+      .field textarea {
+        resize: vertical;
+        min-height: 84px;
       }
       .span2 {
         grid-column: span 2;
@@ -719,91 +725,126 @@
         color: var(--muted);
         font-size: 11px;
       }
-      .loss-dashboard {
-        min-height: min(62vh, 560px);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px;
-        padding: clamp(24px, 5vw, 56px);
-        overflow: hidden;
-        text-align: center;
-        background-image:
-          radial-gradient(ellipse at 12% 16%, #86c9e929, transparent 38%),
-          radial-gradient(ellipse at 88% 82%, #e45d6514, transparent 42%);
+      .supplier-debt-summary {
+        grid-template-columns: minmax(210px, 0.8fr) minmax(0, 2fr);
+        margin-bottom: 20px;
       }
-      .loss-dashboard-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+      .page[data-page="fornecedores"] .card {
+        border-color: #cbd6e5;
+        box-shadow: 0 8px 24px rgba(25, 42, 70, 0.1);
       }
-      .loss-live-dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #e45d65;
-        box-shadow: 0 0 0 5px #e45d651a;
-        animation: loss-live-pulse 1.8s ease-out infinite;
+      .supplier-debt-summary > .card:first-child {
+        border-left: 4px solid #e45d65;
       }
-      @keyframes loss-live-pulse {
-        50% {
-          box-shadow: 0 0 0 9px #e45d6500;
-        }
+      .supplier-debt-summary > .card:last-child {
+        border-left: 4px solid var(--blue);
       }
-      .loss-dashboard-display {
-        width: 100%;
-      }
-      .loss-dashboard-position {
-        margin: 0 0 12px;
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-      .loss-dashboard-display h2 {
-        margin: 0;
-        color: var(--ink);
-        font-size: clamp(30px, 5vw, 52px);
-        line-height: 1.1;
-      }
-      .loss-dashboard-value {
-        display: block;
-        margin-top: 20px;
+      .supplier-debt-total {
+        margin-top: 8px;
         color: #d94f5a;
-        font-size: clamp(42px, 8vw, 86px);
+        font-size: 30px;
         font-weight: 800;
-        letter-spacing: -0.045em;
-        line-height: 1.05;
         font-variant-numeric: tabular-nums;
       }
-      .loss-dashboard-caption,
-      .loss-dashboard-interval {
+      .supplier-debt-summary .sub {
+        margin: 5px 0 0;
+      }
+      .supplier-debt-intro h3,
+      .supplier-debt-form-card h3 {
+        margin: 0 0 12px;
+      }
+      .supplier-debt-intro p {
+        margin: 0;
         color: var(--muted);
         font-size: 13px;
+        line-height: 1.6;
       }
-      .loss-dashboard-caption {
-        margin: 12px 0 0;
+      .supplier-debt-form-card,
+      .supplier-debt-list-card {
+        margin-top: 20px;
       }
-      .loss-dashboard-controls {
+      .page[data-page="fornecedores"] .supplier-debt-form-card {
+        border-top: 3px solid var(--blue);
+      }
+      .page[data-page="fornecedores"] .supplier-debt-list-card {
+        border-top: 3px solid #e45d65;
+      }
+      .supplier-debt-form-card .formgrid {
+        margin-top: 16px;
+      }
+      .field textarea {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 10px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+      }
+      .supplier-debt-list {
+        padding: 4px 19px;
+      }
+      .supplier-debt-row {
         display: flex;
-        justify-content: center;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 12px 0;
+        padding: 16px;
+        border: 1px solid #d5deeb;
+        border-radius: 10px;
+        background: #f9fbfe;
+        box-shadow: 0 2px 8px rgba(25, 42, 70, 0.05);
+      }
+      .supplier-debt-main {
+        min-width: 0;
+      }
+      .supplier-debt-row-header {
+        display: flex;
+        align-items: baseline;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px 14px;
       }
-      .loss-dashboard-interval {
-        margin: -12px 0 0;
-        font-size: 11px;
+      .supplier-debt-row-header h4 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 15px;
       }
-      body.loss-dashboard-active .heading .actions,
-      body.loss-dashboard-active .content > .note {
-        display: none;
+      .supplier-debt-amount {
+        color: #d94f5a;
+        font-size: 14px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+      .supplier-debt-description {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .supplier-debt-actions {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 8px;
+      }
+      .supplier-debt-delete {
+        color: #d45b62;
+      }
+      .supplier-debt-empty {
+        padding: 28px 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+      html[data-theme="dark"] .page[data-page="fornecedores"] .card {
+        border-color: #3c4b65;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      }
+      html[data-theme="dark"] .supplier-debt-row {
+        border-color: #3c4b65;
+        background: #202d42;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       }
       @media (max-width: 720px) {
         #stage .stage-watermark {
@@ -821,18 +862,17 @@
         #lossBars .loss-percent {
           font-size: 9px;
         }
-        .loss-dashboard {
-          min-height: 390px;
-          gap: 18px;
-          padding: 28px 16px;
+        .supplier-debt-summary {
+          grid-template-columns: 1fr;
         }
-        .loss-dashboard-controls {
-          width: 100%;
-          gap: 7px;
+        .supplier-debt-row {
+          flex-direction: column;
+          gap: 10px;
+          margin: 10px 0;
+          padding: 14px;
         }
-        .loss-dashboard-controls .btn {
-          flex: 1 1 auto;
-          padding: 9px 10px;
+        .supplier-debt-list {
+          padding: 0 14px;
         }
       }
       #stage:fullscreen {
@@ -1410,7 +1450,7 @@
               <path d="M4 20V10M12 20V4M20 20v-7" />
             </svg>
             Perdas por loja</a
-          ><a href="#dashboard-perdas" data-go="dashboard-perdas"
+          ><a href="#fornecedores" data-go="fornecedores"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1421,10 +1461,10 @@
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <rect x="3" y="4" width="18" height="13" rx="2" />
-              <path d="M8 21h8m-4-4v4m-5-8 3-3 2 2 4-5" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M3 21v-1a6 6 0 0 1 12 0v1m4-13v6m-3-3h6" />
             </svg>
-            Dashboard de perdas</a
+            Controle de fornecedores</a
           >
         </nav>
         <div class="navlabel">Cadastros</div>
@@ -1898,42 +1938,89 @@
               </p>
             </div>
           </section>
-          <section class="page" data-page="dashboard-perdas">
-            <div class="card loss-dashboard" id="lossDashboard">
-              <div class="loss-dashboard-status">
-                <span class="loss-live-dot" aria-hidden="true"></span>
-                <span id="lossDashboardStatusText">Dashboard em tempo real</span>
-              </div>
-              <div class="loss-dashboard-display" aria-live="polite">
-                <p id="dashboardUnitPosition" class="loss-dashboard-position">
-                  Unidade 1 de 6
-                </p>
-                <h2 id="dashboardUnitName">Loja 1</h2>
-                <output id="dashboardUnitLoss" class="loss-dashboard-value">
+          <section class="page" data-page="fornecedores">
+            <div class="grid supplier-debt-summary">
+              <div class="card">
+                <div class="kpi-top">Total em aberto</div>
+                <div id="supplierDebtTotal" class="supplier-debt-total">
                   R$ 0,00
-                </output>
-                <p class="loss-dashboard-caption">
-                  Total de perdas informado para esta unidade
+                </div>
+                <p id="supplierDebtCount" class="sub">
+                  0 pendências cadastradas
                 </p>
               </div>
-              <div class="loss-dashboard-controls">
-                <button class="btn" onclick="stepLossDashboard(-1)">
-                  ‹ Anterior
-                </button>
-                <button
-                  class="btn primary"
-                  id="lossDashboardToggle"
-                  onclick="toggleLossDashboard()"
-                >
-                  ❚❚ Pausar
-                </button>
-                <button class="btn" onclick="stepLossDashboard(1)">
-                  Próxima ›
-                </button>
+              <div class="card supplier-debt-intro">
+                <h3>Controle de valores devidos</h3>
+                <p>
+                  Cadastre cada pendência com o fornecedor, o valor em aberto e
+                  uma descrição para identificar a origem do débito.
+                </p>
               </div>
-              <p id="lossDashboardInterval" class="loss-dashboard-interval">
-                Alternância automática a cada 8 segundos
-              </p>
+            </div>
+            <div class="card supplier-debt-form-card">
+              <h3 id="supplierDebtFormTitle">Cadastrar pendência</h3>
+              <form id="supplierDebtForm" onsubmit="saveSupplierDebt(event)">
+                <input type="hidden" id="supplierDebtId" />
+                <div class="formgrid">
+                  <div class="field">
+                    <label for="supplierDebtSupplier">Fornecedor *</label>
+                    <input
+                      id="supplierDebtSupplier"
+                      list="supplierDebtSuggestions"
+                      maxlength="120"
+                      autocomplete="organization"
+                      placeholder="Ex.: Nome do fornecedor"
+                      required
+                    />
+                    <datalist id="supplierDebtSuggestions"></datalist>
+                  </div>
+                  <div class="field">
+                    <label for="supplierDebtAmount">Valor devido (R$) *</label>
+                    <input
+                      id="supplierDebtAmount"
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      inputmode="decimal"
+                      placeholder="0,00"
+                      required
+                    />
+                  </div>
+                  <div class="field span2">
+                    <label for="supplierDebtDescription">Descrição *</label>
+                    <textarea
+                      id="supplierDebtDescription"
+                      rows="3"
+                      maxlength="500"
+                      placeholder="Descreva a origem ou o motivo do valor devido"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+                <div class="modalactions">
+                  <button
+                    class="btn"
+                    type="button"
+                    onclick="resetSupplierDebtForm()"
+                  >
+                    Limpar
+                  </button>
+                  <button
+                    class="btn primary"
+                    id="supplierDebtSubmit"
+                    type="submit"
+                  >
+                    Cadastrar pendência
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div class="card tablecard supplier-debt-list-card">
+              <div class="tablehead">
+                <h3>Pendências cadastradas</h3>
+                <span id="supplierDebtListCount" class="sub">0 itens</span>
+              </div>
+              <div id="supplierDebtList" class="supplier-debt-list"></div>
             </div>
           </section>
           <p class="note">
@@ -2056,7 +2143,8 @@
           "Depósito (CD)",
         ]),
         products = load("chokProducts", []),
-        orders = load("chokOrders", []);
+        orders = load("chokOrders", []),
+        supplierDebts = load("chokSupplierDebts", []);
       const types = [
         "Vencimento",
         "Amassados",
@@ -2099,6 +2187,41 @@
           currency: "BRL",
         });
       const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+      function normalizeSupplierDebts() {
+        if (!Array.isArray(supplierDebts)) {
+          supplierDebts = [];
+          return;
+        }
+        let nextId = 1;
+        const ids = new Set();
+        supplierDebts = supplierDebts
+          .filter((entry) => entry && typeof entry === "object")
+          .map((entry) => {
+            const suppliedId = Number(entry.id),
+              id =
+                Number.isSafeInteger(suppliedId) &&
+                suppliedId > 0 &&
+                !ids.has(suppliedId)
+                  ? suppliedId
+                  : nextId;
+            ids.add(id);
+            nextId = Math.max(nextId, id + 1);
+            return {
+              id,
+              supplier: String(entry.supplier || "").trim(),
+              amount: Number(entry.amount),
+              description: String(entry.description || "").trim(),
+            };
+          })
+          .filter(
+            (entry) =>
+              entry.supplier &&
+              Number.isFinite(entry.amount) &&
+              entry.amount > 0 &&
+              entry.description,
+          );
+      }
+      normalizeSupplierDebts();
       function persist() {
         try {
           localStorage.setItem("chokAvarias", JSON.stringify(records));
@@ -2106,10 +2229,16 @@
           localStorage.setItem("chokProducts", JSON.stringify(products));
           localStorage.setItem("chokOrders", JSON.stringify(orders));
           localStorage.setItem("chokStoreLosses", JSON.stringify(storeLosses));
+          localStorage.setItem(
+            "chokSupplierDebts",
+            JSON.stringify(supplierDebts),
+          );
+          return true;
         } catch (e) {
           alert(
             "Não foi possível salvar neste navegador. Faça um backup completo.",
           );
+          return false;
         }
       }
       function populate() {
@@ -2154,7 +2283,7 @@
           .map((x) => `<option value="${esc(x)}">`)
           .join("");
         stage();
-        renderLossDashboard();
+        renderSupplierDebts();
         let a = filtered(),
           qty = sum(a, (r) => +r.qty),
           loss = sum(a, (r) => (+r.cost || 0) * (+r.qty || 0));
@@ -2501,6 +2630,7 @@
             types,
             cfg,
             storeLosses,
+            supplierDebts,
           }),
           "application/json",
         );
@@ -2512,12 +2642,16 @@
           .then((t) => {
             const d = JSON.parse(t);
             if (
-              ![d.records, d.units, d.products, d.orders].every(Array.isArray)
+              ![d.records, d.units, d.products, d.orders].every(Array.isArray) ||
+              (d.supplierDebts !== undefined &&
+                !Array.isArray(d.supplierDebts))
             )
               throw 0;
             if (!confirm("Substituir todos os dados atuais pelo backup?"))
               return;
             ({ records, units, products, orders } = d);
+            supplierDebts = d.supplierDebts || [];
+            normalizeSupplierDebts();
             storeLosses =
               d.storeLosses &&
               typeof d.storeLosses === "object" &&
@@ -2715,6 +2849,140 @@
           refreshMasters();
         }
       }
+      function renderSupplierDebts() {
+        const total = sum(supplierDebts, (debt) => debt.amount),
+          count = supplierDebts.length,
+          suppliers = new Set(
+            [
+              ...supplierDebts.map((debt) => debt.supplier),
+              ...products.map((product) => product.supplier),
+              ...records.map((record) => record.supplier),
+            ].filter((supplier) => typeof supplier === "string" && supplier.trim()),
+          );
+        $("supplierDebtTotal").textContent = money(total);
+        $("supplierDebtCount").textContent =
+          `${count} pendência${count === 1 ? "" : "s"} cadastrada${count === 1 ? "" : "s"}`;
+        $("supplierDebtListCount").textContent =
+          `${count} item${count === 1 ? "" : "s"}`;
+        $("supplierDebtSuggestions").innerHTML = [...suppliers]
+          .sort((a, b) => a.localeCompare(b, "pt-BR"))
+          .map((supplier) => `<option value="${esc(supplier)}">`)
+          .join("");
+        $("supplierDebtList").innerHTML = count
+          ? supplierDebts
+              .slice()
+              .sort((a, b) => b.id - a.id)
+              .map(
+                (debt) =>
+                  `<article class="supplier-debt-row">
+                    <div class="supplier-debt-main">
+                      <div class="supplier-debt-row-header">
+                        <h4>${esc(debt.supplier)}</h4>
+                        <span class="supplier-debt-amount">${money(debt.amount)}</span>
+                      </div>
+                      <p class="supplier-debt-description">${esc(debt.description)}</p>
+                    </div>
+                    <div class="supplier-debt-actions">
+                      <button class="edit" onclick="editSupplierDebt(${debt.id})">Editar</button>
+                      <button class="edit supplier-debt-delete" onclick="deleteSupplierDebt(${debt.id})">Excluir</button>
+                    </div>
+                  </article>`,
+              )
+              .join("")
+          : '<p class="supplier-debt-empty">Nenhuma pendência cadastrada. Adicione um fornecedor, o valor devido e uma descrição.</p>';
+      }
+      function nextSupplierDebtId() {
+        return (
+          supplierDebts.reduce((max, debt) => Math.max(max, debt.id), 0) + 1
+        );
+      }
+      function resetSupplierDebtForm() {
+        $("supplierDebtForm").reset();
+        $("supplierDebtId").value = "";
+        $("supplierDebtFormTitle").textContent = "Cadastrar pendência";
+        $("supplierDebtSubmit").textContent = "Cadastrar pendência";
+      }
+      function saveSupplierDebt(e) {
+        e.preventDefault();
+        const supplier = $("supplierDebtSupplier").value.trim(),
+          amount = Number($("supplierDebtAmount").value),
+          description = $("supplierDebtDescription").value.trim(),
+          editingId = Number($("supplierDebtId").value),
+          existingIndex = $("supplierDebtId").value
+            ? supplierDebts.findIndex((debt) => debt.id === editingId)
+            : -1;
+        if (
+          !supplier ||
+          !description ||
+          !Number.isFinite(amount) ||
+          amount <= 0 ||
+          !$("supplierDebtAmount").checkValidity()
+        ) {
+          toast("Informe fornecedor, valor devido e descrição válidos.");
+          return;
+        }
+        if ($("supplierDebtId").value && existingIndex < 0) {
+          toast("A pendência selecionada não foi encontrada.");
+          resetSupplierDebtForm();
+          return;
+        }
+        const debt = {
+          id:
+            existingIndex >= 0
+              ? supplierDebts[existingIndex].id
+              : nextSupplierDebtId(),
+          supplier,
+          amount: Math.round(amount * 100) / 100,
+          description,
+        };
+        const previous =
+          existingIndex >= 0 ? supplierDebts[existingIndex] : null;
+        if (existingIndex >= 0) supplierDebts[existingIndex] = debt;
+        else supplierDebts.push(debt);
+        if (!persist()) {
+          if (previous) supplierDebts[existingIndex] = previous;
+          else supplierDebts.pop();
+          return;
+        }
+        resetSupplierDebtForm();
+        renderSupplierDebts();
+        toast(previous ? "Pendência atualizada." : "Pendência cadastrada.");
+      }
+      function editSupplierDebt(id) {
+        const debt = supplierDebts.find((entry) => entry.id === Number(id));
+        if (!debt) {
+          toast("A pendência selecionada não foi encontrada.");
+          return;
+        }
+        $("supplierDebtId").value = String(debt.id);
+        $("supplierDebtSupplier").value = debt.supplier;
+        $("supplierDebtAmount").value = String(debt.amount);
+        $("supplierDebtDescription").value = debt.description;
+        $("supplierDebtFormTitle").textContent = "Editar pendência";
+        $("supplierDebtSubmit").textContent = "Salvar alterações";
+        $("supplierDebtForm").scrollIntoView({ behavior: "smooth" });
+        $("supplierDebtSupplier").focus();
+      }
+      function deleteSupplierDebt(id) {
+        const index = supplierDebts.findIndex(
+          (entry) => entry.id === Number(id),
+        );
+        if (index < 0) {
+          toast("A pendência selecionada não foi encontrada.");
+          return;
+        }
+        if (!confirm(`Excluir a pendência de ${supplierDebts[index].supplier}?`))
+          return;
+        const [removed] = supplierDebts.splice(index, 1);
+        if (!persist()) {
+          supplierDebts.splice(index, 0, removed);
+          return;
+        }
+        if (Number($("supplierDebtId").value) === removed.id)
+          resetSupplierDebtForm();
+        renderSupplierDebts();
+        toast("Pendência excluída.");
+      }
       $("product").addEventListener("change", () => {
         let p = products.find(
           (x) =>
@@ -2792,13 +3060,6 @@
         save("chokCfg", cfg);
         applyCfg();
         stop();
-        if (location.hash === "#dashboard-perdas") {
-          renderLossDashboard();
-          if (dashboardTimer) {
-            stopLossDashboard();
-            startLossDashboard();
-          }
-        }
         toast("Configurações salvas.");
       }
       function setLogo(e, k) {
@@ -2825,57 +3086,7 @@
         else toast("Este aparelho não permite tela cheia.");
       }
       let at = 0,
-        timer = null,
-        dashboardAt = 0,
-        dashboardTimer = null;
-      function renderLossDashboard() {
-        normalizeStoreLosses();
-        const seconds = Math.max(1, Number(cfg.sec) || 8);
-        $("lossDashboardToggle").textContent = dashboardTimer
-          ? "❚❚ Pausar"
-          : "▶ Retomar";
-        $("lossDashboardStatusText").textContent = dashboardTimer
-          ? "Alternância automática ativa"
-          : "Apresentação pausada";
-        $("lossDashboardInterval").textContent =
-          `Alternância automática a cada ${seconds} segundos`;
-        if (!units.length) {
-          $("dashboardUnitPosition").textContent = "Nenhuma unidade cadastrada";
-          $("dashboardUnitName").textContent = "Sem unidades";
-          $("dashboardUnitLoss").textContent = money(0);
-          return;
-        }
-        dashboardAt = (dashboardAt + units.length) % units.length;
-        $("dashboardUnitPosition").textContent =
-          `Unidade ${dashboardAt + 1} de ${units.length}`;
-        $("dashboardUnitName").textContent = units[dashboardAt];
-        $("dashboardUnitLoss").textContent = money(
-          storeLosses[units[dashboardAt]] || 0,
-        );
-      }
-      function stepLossDashboard(amount) {
-        if (!units.length) return;
-        dashboardAt = (dashboardAt + amount + units.length) % units.length;
-        renderLossDashboard();
-      }
-      function stopLossDashboard() {
-        if (!dashboardTimer) return;
-        clearInterval(dashboardTimer);
-        dashboardTimer = null;
-        renderLossDashboard();
-      }
-      function startLossDashboard() {
-        if (dashboardTimer || !units.length) return;
-        dashboardTimer = setInterval(
-          () => stepLossDashboard(1),
-          Math.max(1, Number(cfg.sec) || 8) * 1000,
-        );
-        renderLossDashboard();
-      }
-      function toggleLossDashboard() {
-        if (dashboardTimer) stopLossDashboard();
-        else startLossDashboard();
-      }
+        timer = null;
       function stageUnits() {
         const selected = $("fUnit").value;
         return selected ? units.filter((unit) => unit === selected) : units;
@@ -2919,7 +3130,6 @@
         $("stageLossError").hidden = true;
         $("sLoss").textContent = money(value);
         renderLossBars();
-        renderLossDashboard();
       }
       function normalizeStageLoss() {
         const visibleUnits = stageUnits(),
@@ -3015,7 +3225,7 @@
         inicio: "Visão geral",
         registros: "Registros de avarias",
         relatorios: "Perdas por loja",
-        "dashboard-perdas": "Dashboard de perdas",
+        fornecedores: "Controle de fornecedores",
         produtos: "Produtos",
         unidades: "Lojas e CD",
         pedidos: "Pedidos",
@@ -3024,7 +3234,12 @@
       };
       function route() {
         const h = location.hash.slice(1),
-          p = TITLES[h] ? h : "inicio";
+          p =
+            h === "dashboard-perdas"
+              ? "fornecedores"
+              : TITLES[h]
+                ? h
+                : "inicio";
         document
           .querySelectorAll(".page")
           .forEach((e) => (e.hidden = e.dataset.page !== p));
@@ -3032,37 +3247,32 @@
           .querySelectorAll("[data-go]")
           .forEach((e) => e.classList.toggle("active", e.dataset.go === p));
         $("pageTitle").textContent = TITLES[p];
-        const isLossDashboard = p === "dashboard-perdas";
-        $("pageDescription").textContent = isLossDashboard
-          ? "Exibição automática dos valores informados por unidade."
+        $("pageDescription").textContent =
+          p === "fornecedores"
+          ? "Cadastre valores devidos, fornecedores e a descrição de cada pendência."
           : "Acompanhe ocorrências, identifique perdas e compare o desempenho das unidades.";
-        document.body.classList.toggle(
-          "loss-dashboard-active",
-          isLossDashboard,
-        );
         document.querySelector(".content>.filters").hidden = ![
           "inicio",
           "registros",
           "relatorios",
         ].includes(p);
         if (p !== "relatorios") stop();
-        if (isLossDashboard) startLossDashboard();
-        else stopLossDashboard();
         scrollTo(0, 0);
       }
       addEventListener("hashchange", route);
       addEventListener("storage", (event) => {
-        if (event.key !== "chokStoreLosses") return;
+        if (event.key !== "chokSupplierDebts") return;
         try {
-          const updated = event.newValue ? JSON.parse(event.newValue) : {};
-          if (!updated || typeof updated !== "object" || Array.isArray(updated)) {
-            toast("Não foi possível sincronizar os valores de perdas.");
+          const updated = event.newValue ? JSON.parse(event.newValue) : [];
+          if (!Array.isArray(updated)) {
+            toast("Não foi possível sincronizar o cadastro de fornecedores.");
             return;
           }
-          storeLosses = updated;
-          render();
+          supplierDebts = updated;
+          normalizeSupplierDebts();
+          renderSupplierDebts();
         } catch {
-          toast("Não foi possível sincronizar os valores de perdas.");
+          toast("Não foi possível sincronizar o cadastro de fornecedores.");
         }
       });
       applyCfg();
