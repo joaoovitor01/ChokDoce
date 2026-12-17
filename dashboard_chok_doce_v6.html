@@ -1,0 +1,2608 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chok Doce | Gestão de Avarias</title>
+    <style>
+      :root {
+        --navy: #111c32;
+        --navy2: #1b2b49;
+        --blue: #2875e5;
+        --bg: #f3f6fb;
+        --ink: #182338;
+        --muted: #718096;
+        --line: #e5eaf2;
+        --white: #fff;
+        --red: #e45d65;
+        --amber: #e7a83e;
+        --green: #2caa79;
+        --shadow: 0 8px 24px rgba(25, 42, 70, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.45 Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+      }
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 248px;
+        background: var(--navy);
+        color: #fff;
+        padding: 25px 17px;
+        flex-shrink: 0;
+      }
+      .brand {
+        padding: 0 10px 28px;
+        border-bottom: 1px solid #ffffff1c;
+      }
+      .brand b {
+        font-size: 21px;
+        letter-spacing: 0.4px;
+      }
+      .brand span {
+        display: block;
+        color: #aab8d0;
+        font-size: 11px;
+        margin-top: 4px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .navlabel {
+        color: #8293b0;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        margin: 25px 11px 9px;
+      }
+      .nav a {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 11px 12px;
+        color: #c4cee0;
+        text-decoration: none;
+        border-radius: 8px;
+        margin: 3px 0;
+      }
+      .nav a.active,
+      .nav a:hover {
+        background: #263b60;
+        color: #fff;
+      }
+      .nav .ico {
+        width: 19px;
+        text-align: center;
+        font-size: 16px;
+      }
+      .sidefoot {
+        position: sticky;
+        top: 90vh;
+        margin: 40px 10px 0;
+        color: #8293b0;
+        font-size: 11px;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+      .topbar {
+        height: 70px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 34px;
+      }
+      .crumb {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #e7efff;
+        color: var(--blue);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .content {
+        padding: 30px 34px;
+        max-width: 1600px;
+        margin: auto;
+      }
+      .heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+      .heading h1 {
+        font-size: 25px;
+        margin: 0 0 5px;
+      }
+      .heading p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        padding: 9px 13px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .btn.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
+      .btn:hover {
+        filter: brightness(0.97);
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 17px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .kpi-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #edf3ff;
+        color: var(--blue);
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+      }
+      .kpi-value {
+        font-size: 27px;
+        font-weight: 750;
+        margin: 11px 0 3px;
+        letter-spacing: -0.5px;
+      }
+      .kpi-note {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .charts {
+        grid-template-columns: 1.25fr 1fr 1fr;
+        margin-bottom: 17px;
+      }
+      .card h3 {
+        font-size: 14px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 15px;
+      }
+      .bars {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .barrow {
+        display: grid;
+        grid-template-columns: 75px 1fr 28px;
+        gap: 9px;
+        align-items: center;
+        font-size: 11px;
+      }
+      .track {
+        height: 9px;
+        border-radius: 10px;
+        background: #edf1f7;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        border-radius: 10px;
+        background: var(--blue);
+      }
+      .donutwrap {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-height: 145px;
+      }
+      .donut {
+        width: 128px;
+        height: 128px;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--blue) 0 55%,
+          var(--amber) 55% 75%,
+          var(--red) 75% 90%,
+          #8b9bb5 90%
+        );
+        position: relative;
+        flex-shrink: 0;
+      }
+      .donut:after {
+        content: "";
+        position: absolute;
+        inset: 25px;
+        background: #fff;
+        border-radius: 50%;
+      }
+      .legend {
+        display: grid;
+        gap: 10px;
+        font-size: 11px;
+        color: #56647a;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .trend {
+        height: 150px;
+        width: 100%;
+        display: block;
+      }
+      .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .filters select,
+      .filters input,
+      .field input,
+      .field select {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 10px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        min-width: 135px;
+      }
+      .tablecard {
+        padding: 0;
+        overflow: hidden;
+      }
+      .tablehead {
+        padding: 17px 19px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+      }
+      .tablehead h3 {
+        margin: 0;
+      }
+      .tablewrap {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 900px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid #edf0f5;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      th {
+        background: #fafbfd;
+        color: #7b8799;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 10px;
+      }
+      td {
+        color: #39465a;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .tag {
+        padding: 4px 8px;
+        border-radius: 20px;
+        background: #fff4df;
+        color: #a16c13;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .tag.red {
+        background: #fff0f0;
+        color: #c34e55;
+      }
+      .tag.blue {
+        background: #edf3ff;
+        color: #2869c8;
+      }
+      .edit {
+        border: 0;
+        background: none;
+        color: var(--blue);
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .empty {
+        text-align: center;
+        padding: 28px;
+        color: var(--muted);
+      }
+      .modalback {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #0d1728a6;
+        z-index: 5;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modalback.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 14px;
+        width: min(650px, 100%);
+        padding: 23px;
+        box-shadow: 0 20px 70px #0003;
+        max-height: 92vh;
+        overflow: auto;
+      }
+      .modalhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+      .modalhead h2 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .x {
+        border: 0;
+        background: none;
+        font-size: 22px;
+        cursor: pointer;
+        color: var(--muted);
+      }
+      .formgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 11px;
+        font-weight: 650;
+        color: #647188;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        font-size: 13px;
+      }
+      .span2 {
+        grid-column: span 2;
+      }
+      .modalactions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 13px;
+      }
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        background: #15233c;
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 9px;
+        display: none;
+        z-index: 8;
+      }
+      .demo {
+        font-size: 10px;
+        color: #a16c13;
+        background: #fff5e4;
+        border: 1px solid #f4e2bd;
+        padding: 7px 10px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+        display: inline-block;
+      }
+      @media (max-width: 1050px) {
+        .sidebar {
+          width: 205px;
+        }
+        .charts {
+          grid-template-columns: 1fr 1fr;
+        }
+        .charts .card:first-child {
+          grid-column: span 2;
+        }
+      }
+      @media (max-width: 720px) {
+        .app {
+          display: block;
+        }
+        .sidebar {
+          width: 100%;
+          padding: 12px;
+        }
+        .navlabel,
+        .sidefoot,
+        .navlabel + .nav ~ .nav {
+          display: none;
+        }
+        .nav {
+          display: flex;
+          overflow-x: auto;
+        }
+        .nav a {
+          white-space: nowrap;
+        }
+        .topbar {
+          padding: 0 17px;
+        }
+        .content {
+          padding: 22px 15px;
+        }
+        .heading {
+          display: block;
+        }
+        .actions {
+          margin-top: 14px;
+        }
+        .kpis {
+          grid-template-columns: 1fr 1fr;
+        }
+        .charts {
+          grid-template-columns: 1fr;
+        }
+        .charts .card:first-child {
+          grid-column: auto;
+        }
+        .formgrid {
+          grid-template-columns: 1fr;
+        }
+        .span2 {
+          grid-column: auto;
+        }
+        .donutwrap {
+          justify-content: center;
+        }
+      }
+      .logos {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .logos img {
+        width: 64px;
+        height: 64px;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+      .nav svg.ico {
+        width: 18px;
+        height: 18px;
+      }
+      .page[hidden],
+      .filters[hidden] {
+        display: none;
+      }
+      #stage {
+        text-align: center;
+      }
+      #stage .actions {
+        justify-content: center;
+      }
+      #sName {
+        font-size: 32px;
+        margin: 28px 0 0;
+      }
+      #sLoss {
+        font-size: clamp(40px, 9vw, 110px);
+        font-weight: 800;
+        color: var(--red);
+      }
+      #stage .bars {
+        max-width: 600px;
+        margin: auto;
+      }
+      #stage:fullscreen {
+        overflow: auto;
+        border-radius: 0;
+        padding: 5vh 5vw;
+      }
+      .bars .barrow {
+        grid-template-columns: 120px 1fr 90px;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1624;
+        --ink: #e8edf6;
+        --muted: #93a1b8;
+        --line: #2a364c;
+      }
+      [data-theme="dark"]
+        :is(.topbar, .card, .modal, .btn:not(.primary), input, select) {
+        background: #182234;
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      [data-theme="dark"] .donut:after {
+        background: #182234;
+      }
+      [data-theme="dark"] :is(td, .legend, .field label) {
+        color: #c9d3e4;
+      }
+      [data-theme="dark"] :is(th, .track) {
+        background: #222f47;
+      }
+      [data-theme="dark"] td {
+        border-color: var(--line);
+      }
+      :fullscreen {
+        background: var(--bg);
+        overflow: auto;
+      }
+      .logos {
+        display: flex;
+        gap: 0;
+        margin: 0 0 14px;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 6px 18px #0006;
+      }
+      .logos img {
+        width: 50%;
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 0;
+        object-fit: cover;
+        display: block;
+      }
+      .brand {
+        text-align: center;
+        padding: 0 0 20px;
+      }
+      .stagelogos {
+        width: 220px;
+        margin: 0 auto 20px;
+      }
+      @media (max-width: 720px) {
+        .brand {
+          display: block;
+        }
+        .brand > b,
+        .brand > span {
+          display: none;
+        }
+        .brand .logos {
+          width: 170px;
+          margin: 0 auto 8px;
+        }
+      }
+      #login {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: var(--navy);
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+      #login form {
+        width: min(340px, 100%);
+        display: grid;
+        gap: 12px;
+      }
+      #login[hidden] {
+        display: none;
+      }
+      #menu {
+        position: relative;
+      }
+      #menu summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        list-style: none;
+        padding: 4px 10px;
+      }
+      #menu summary::-webkit-details-marker {
+        display: none;
+      }
+      #menu > button {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 140px;
+        z-index: 10;
+      }
+      #login {
+        --login-deep: #04202e;
+        --login-deep-2: #0a3c55;
+        --login-blue: #0f5e83;
+        --login-bright: #1786b4;
+        --login-sky: #4fb3da;
+        --login-pale: #9bd5ee;
+        --login-soft: #e1f2fa;
+        overflow-y: auto;
+        background:
+          radial-gradient(ellipse at 12% 8%, #9bd5ee88, transparent 34%),
+          linear-gradient(135deg, #e1f2fa 0%, #f7fbfd 48%, #cceaf6 100%);
+        padding: clamp(20px, 5vw, 64px);
+      }
+      body.login-open {
+        overflow: hidden;
+      }
+      #login .login-shell {
+        width: min(1120px, 100%);
+        margin: auto;
+      }
+      #login .login-heading {
+        margin: 0 0 22px 4px;
+      }
+      #login .login-heading p {
+        margin: 0 0 5px;
+        color: var(--login-blue);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      #login .login-heading h1 {
+        margin: 0;
+        color: var(--login-deep);
+        font-size: clamp(25px, 3vw, 34px);
+        letter-spacing: -0.8px;
+      }
+      #login .login-layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.88fr) minmax(0, 1.12fr);
+        min-height: 540px;
+        overflow: hidden;
+        border: 1px solid #ffffffb8;
+        border-radius: 26px;
+        background: #fff;
+        box-shadow: 0 28px 80px #04202e24;
+      }
+      #login .login-form-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(30px, 5vw, 66px);
+      }
+      #login .login-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 17px;
+        color: var(--login-blue);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+      }
+      #login .login-eyebrow::before {
+        width: 23px;
+        height: 2px;
+        background: var(--login-sky);
+        content: "";
+      }
+      #login .login-form-panel h2 {
+        margin: 0;
+        color: var(--login-deep);
+        font-size: 27px;
+        letter-spacing: -0.5px;
+      }
+      #login .login-intro {
+        margin: 8px 0 28px;
+        color: #647b89;
+        font-size: 13px;
+      }
+      #login form {
+        width: 100%;
+        display: grid;
+        gap: 17px;
+      }
+      #login .field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #244252;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      #login .field input {
+        width: 100%;
+        min-width: 0;
+        min-height: 50px;
+        padding: 11px 15px 11px 50px;
+        border: 1px solid #e1edf2;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--login-deep);
+        font-size: 13px;
+        box-shadow: 0 5px 18px #04202e0a;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease;
+      }
+      #login .field input:focus {
+        border-color: var(--login-bright);
+        outline: 0;
+        box-shadow: 0 0 0 4px #1786b41a, 0 6px 20px #04202e0a;
+        transform: translateY(-1px);
+      }
+      #login .login-input-wrap {
+        position: relative;
+      }
+      #login .login-field-icon {
+        position: absolute;
+        top: 50%;
+        left: 8px;
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        transform: translateY(-50%);
+        border-radius: 50%;
+        background: linear-gradient(145deg, var(--login-sky), var(--login-blue));
+        color: #fff;
+        pointer-events: none;
+      }
+      #login .login-field-icon svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+      #login #lMsg {
+        min-height: 18px;
+        margin: -7px 0 -8px;
+        color: #bd3b48;
+        font-size: 12px;
+      }
+      #login .login-submit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(110deg, var(--login-blue), var(--login-bright));
+        color: #fff;
+        font-size: 13px;
+        box-shadow: 0 8px 18px #0a3c5528;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+      #login .login-submit:hover {
+        background: linear-gradient(110deg, var(--login-deep-2), var(--login-blue));
+        transform: translateY(-1px);
+      }
+      #login .login-submit span {
+        font-size: 18px;
+        line-height: 1;
+      }
+      #login .login-showcase {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        min-height: 540px;
+        padding: clamp(28px, 4vw, 48px);
+        background:
+          linear-gradient(180deg, #04202e36 0%, #04202e30 42%, #04202ee8 100%),
+          url("https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1400&q=85")
+            center / cover,
+          var(--login-blue);
+        color: #fff;
+      }
+      #login .login-showcase::before,
+      #login .login-showcase::after {
+        position: absolute;
+        border: 1px solid #ffffff38;
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+      }
+      #login .login-showcase::before {
+        top: -110px;
+        right: -90px;
+        width: 300px;
+        height: 300px;
+      }
+      #login .login-showcase::after {
+        top: -74px;
+        right: -54px;
+        width: 225px;
+        height: 225px;
+      }
+      #login .login-showcase-copy,
+      #login .login-logos,
+      #login .login-showcase-label {
+        position: relative;
+        z-index: 1;
+      }
+      #login .login-showcase-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 9px 13px;
+        border: 1px solid #ffffff5c;
+        border-radius: 999px;
+        background: #04202e52;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        backdrop-filter: blur(8px);
+      }
+      #login .login-showcase-label::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--login-pale);
+        box-shadow: 0 0 12px var(--login-pale);
+        content: "";
+      }
+      #login .login-showcase-copy {
+        max-width: 390px;
+        margin-top: auto;
+        padding-top: 120px;
+      }
+      #login .login-showcase-copy p {
+        margin: 0 0 11px;
+        color: #c5edfa;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      #login .login-showcase-copy h2 {
+        margin: 0 0 11px;
+        font-size: clamp(24px, 3vw, 36px);
+        line-height: 1.12;
+        letter-spacing: -0.7px;
+      }
+      #login .login-showcase-copy span {
+        color: #e0f2f8;
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      #login .login-logos {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: fit-content;
+        max-width: 100%;
+        margin-top: 34px;
+        padding: 10px;
+        border: 1px solid #ffffff4d;
+        border-radius: 18px;
+        background: #ffffffed;
+        box-shadow: 0 8px 24px #04202e36;
+      }
+      #login .login-logos img {
+        display: block;
+        width: 96px;
+        height: 76px;
+        border-radius: 9px;
+        object-fit: contain;
+      }
+      #login .login-logos img + img {
+        width: 78px;
+        height: 70px;
+        background: #04202e;
+        object-fit: contain;
+      }
+      #login[hidden] {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        #login {
+          place-items: start center;
+          padding: 24px 16px;
+        }
+        #login .login-heading {
+          margin: 0 0 16px 2px;
+        }
+        #login .login-layout {
+          grid-template-columns: 1fr;
+          min-height: 0;
+        }
+        #login .login-form-panel {
+          padding: 34px clamp(24px, 8vw, 48px);
+        }
+        #login .login-showcase {
+          min-height: 300px;
+          padding: 25px clamp(24px, 8vw, 40px);
+          background-position: center 45%;
+        }
+        #login .login-showcase-copy {
+          padding-top: 30px;
+        }
+        #login .login-logos {
+          margin-top: 23px;
+        }
+      }
+      @media (max-width: 420px) {
+        #login .login-showcase {
+          min-height: 270px;
+        }
+        #login .login-logos img {
+          width: 72px;
+          height: 58px;
+        }
+        #login .login-logos img + img {
+          width: 66px;
+          height: 58px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="login">
+      <div class="login-shell">
+        <header class="login-heading">
+          <p>Chok Doce · Grupo Arantes</p>
+          <h1>Painel de administrador</h1>
+        </header>
+        <div class="login-layout">
+          <section class="login-form-panel" aria-labelledby="lTitle">
+            <div class="login-eyebrow">Acesso seguro</div>
+            <h2 id="lTitle">Entrar</h2>
+            <p class="login-intro">
+              Acesse sua conta para continuar no painel.
+            </p>
+            <form onsubmit="enter(event)">
+              <div class="field login-field">
+                <label for="lUser">Usuário</label>
+                <div class="login-input-wrap">
+                  <span class="login-field-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="8" r="3.5" />
+                      <path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3" />
+                    </svg>
+                  </span>
+                  <input
+                    id="lUser"
+                    required
+                    autocomplete="username"
+                    placeholder="Digite seu usuário"
+                  />
+                </div>
+              </div>
+              <div class="field login-field">
+                <label for="lPass">Senha</label>
+                <div class="login-input-wrap">
+                  <span class="login-field-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="5" y="10" width="14" height="10" rx="2" />
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2" />
+                    </svg>
+                  </span>
+                  <input
+                    id="lPass"
+                    type="password"
+                    required
+                    minlength="4"
+                    autocomplete="current-password"
+                    placeholder="Digite sua senha"
+                  />
+                </div>
+              </div>
+              <p id="lMsg" role="alert" aria-live="polite"></p>
+              <button class="btn primary login-submit" type="submit">
+                Entrar <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </section>
+          <aside class="login-showcase" aria-label="Chok Doce e Grupo Arantes">
+            <div class="login-showcase-label">Um toque de doçura</div>
+            <div class="login-showcase-copy">
+              <p>Feito com carinho</p>
+              <h2>Celebre os Bons momentos da Vida e a logo da Chok doce.</h2>
+              <span>
+                Gestão simples para acompanhar cada detalhe da nossa operação.
+              </span>
+            </div>
+            <div class="login-logos" aria-label="Marcas Chok Doce e Grupo Arantes">
+              <img id="loginLogoChok" alt="Chok Doce" />
+              <img id="loginLogoGrupo" alt="Grupo Arantes" />
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logos">
+            <img
+              id="logoChok"
+              alt="Chok Doce"
+              src="data:image/jpeg;base64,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"
+            /><img
+              id="logoGrupo"
+              alt="Grupo Arantes"
+              src="data:image/jpeg;base64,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"
+            />
+          </div>
+          <b id="bName">CHOK DOCE</b><span id="bSub">Gestão operacional</span>
+        </div>
+        <div class="navlabel">Análise</div>
+        <nav class="nav">
+          <a href="#inicio" data-go="inicio"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 11l9-8 9 8M5 10v10h14V10" />
+            </svg>
+            Visão geral</a
+          ><a href="#registros" data-go="registros"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+            Registros de avarias</a
+          ><a href="#relatorios" data-go="relatorios"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 20V10M12 20V4M20 20v-7" />
+            </svg>
+            Perdas por loja</a
+          >
+        </nav>
+        <div class="navlabel">Cadastros</div>
+        <nav class="nav">
+          <a href="#produtos" data-go="produtos"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />
+            </svg>
+            Produtos</a
+          ><a href="#unidades" data-go="unidades"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 9l2-5h14l2 5zM5 9v11h14V9M10 20v-6h4v6" />
+            </svg>
+            Lojas e CD</a
+          ><a href="#pedidos" data-go="pedidos"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />
+            </svg>
+            Pedidos</a
+          ><a href="#tipos" data-go="tipos"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12V3h9l9 9-9 9zM8 8h.01" />
+            </svg>
+            Tipos de avaria</a
+          ><a href="#config" data-go="config"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 17h16M9 4v6M15 14v6" />
+            </svg>
+            Configurações</a
+          >
+        </nav>
+        <div class="sidefoot">Chok Doce · Grupo Arantes</div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb">
+            Chok Doce&nbsp; / &nbsp; <b>Gestão de avarias</b>
+          </div>
+          <div class="user">
+            <button class="btn" id="themeBtn" onclick="toggleTheme()"></button
+            ><button class="btn" onclick="fs(document.documentElement)">
+              ⛶ Tela cheia
+            </button>
+            <details id="menu">
+              <summary class="btn">
+                <span class="avatar" id="uIni"></span><span id="uName"></span> ▾
+              </summary>
+              <button class="btn" onclick="logout()">Sair</button>
+            </details>
+          </div>
+        </header>
+        <div class="content">
+          <div class="heading">
+            <div>
+              <h1 id="pageTitle">Visão geral</h1>
+              <p>
+                Acompanhe ocorrências, identifique perdas e compare o desempenho
+                das unidades.
+              </p>
+            </div>
+            <div class="actions">
+              <button
+                class="btn"
+                onclick="document.getElementById('fileImport').click()"
+              >
+                ↑ Importar CSV</button
+              ><button class="btn" onclick="exportCSV()">
+                ↓ Exportar dados</button
+              ><button class="btn primary" onclick="openModal()">
+                ＋ Nova ocorrência</button
+              ><button class="btn" onclick="backup()">Backup completo</button
+              ><button class="btn" onclick="$('fileRestore').click()">
+                Restaurar backup</button
+              ><input
+                id="fileRestore"
+                type="file"
+                accept=".json"
+                hidden
+                onchange="restore(event)"
+              /><input
+                id="fileImport"
+                type="file"
+                accept=".csv,text/csv"
+                hidden
+                onchange="importCSV(event)"
+              />
+            </div>
+          </div>
+
+          <section class="grid kpis page" data-page="inicio">
+            <div class="card">
+              <div class="kpi-top">
+                Ocorrências registradas <span class="kpi-icon">▤</span>
+              </div>
+              <div class="kpi-value" id="kTotal">0</div>
+              <div class="kpi-note">Registros no período selecionado</div>
+            </div>
+            <div class="card">
+              <div class="kpi-top">
+                Unidades envolvidas <span class="kpi-icon">⌂</span>
+              </div>
+              <div class="kpi-value" id="kUnits">0</div>
+              <div class="kpi-note">Lojas e centro de distribuição</div>
+            </div>
+            <div class="card">
+              <div class="kpi-top">
+                Itens avariados <span class="kpi-icon">▦</span>
+              </div>
+              <div class="kpi-value" id="kQty">0</div>
+              <div class="kpi-note">Soma das quantidades registradas</div>
+            </div>
+            <div class="card">
+              <div class="kpi-top">
+                Prejuízo estimado <span class="kpi-icon">R$</span>
+              </div>
+              <div class="kpi-value" id="kLoss">R$ 0</div>
+              <div class="kpi-note">
+                Calculado pelo custo unitário informado
+              </div>
+            </div>
+          </section>
+          <section class="grid charts page" data-page="inicio">
+            <div class="card">
+              <h3>Avarias por unidade</h3>
+              <div class="sub">Quantidade de itens por local</div>
+              <div class="bars" id="unitBars"></div>
+            </div>
+            <div class="card">
+              <h3>Tipos de avaria</h3>
+              <div class="sub">Distribuição das ocorrências</div>
+              <div class="donutwrap">
+                <div class="donut" id="donut"></div>
+                <div class="legend" id="typeLegend"></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Fornecedores</h3>
+              <div class="sub">Itens avariados por fornecedor</div>
+              <div class="bars" id="supplierBars"></div>
+            </div>
+          </section>
+          <div class="filters">
+            <select
+              id="fWeek"
+              onchange="pickWeek()"
+              aria-label="Semana"
+            ></select
+            ><select id="fUnit" onchange="render()">
+              <option value="">Todas as unidades</option></select
+            ><select id="fType" onchange="render()">
+              <option value="">Todos os tipos</option></select
+            ><select id="fSupplier" onchange="render()">
+              <option value="">Todos os fornecedores</option></select
+            ><input
+              type="date"
+              id="fStart"
+              onchange="render()"
+              aria-label="Data inicial"
+            /><input
+              type="date"
+              id="fEnd"
+              onchange="render()"
+              aria-label="Data final"
+            /><button class="btn" onclick="clearFilters()">
+              Limpar filtros
+            </button>
+          </div>
+          <section class="card tablecard page" data-page="registros">
+            <div class="tablehead">
+              <div>
+                <h3>Registros recentes</h3>
+                <div class="sub" style="margin: 4px 0 0">
+                  Consulte, edite ou exclua ocorrências cadastradas.
+                </div>
+              </div>
+              <span class="sub" id="rowCount" style="margin: 0"></span>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Unidade</th>
+                    <th>Produto</th>
+                    <th>Fornecedor</th>
+                    <th>Tipo</th>
+                    <th>Qtd.</th>
+                    <th>Custo unit.</th>
+                    <th>Prejuízo</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+              </table>
+              <div class="empty" id="empty" style="display: none">
+                Nenhuma ocorrência encontrada. Ajuste os filtros ou cadastre um
+                novo registro.
+              </div>
+            </div>
+          </section>
+          <section class="page" data-page="produtos">
+            <div class="card" style="box-shadow: none">
+              <h3>Produtos</h3>
+              <div class="sub">Cadastro de código, fornecedor e valores.</div>
+              <form id="productForm" onsubmit="saveProduct(event)">
+                <div class="field">
+                  <label>Código</label
+                  ><input id="pCode" placeholder="Código / EAN" />
+                </div>
+                <div class="field">
+                  <label>Descrição *</label
+                  ><input id="pName" required placeholder="Nome do produto" />
+                </div>
+                <div class="field">
+                  <label>Fornecedor</label
+                  ><input id="pSupplier" placeholder="Fornecedor" />
+                </div>
+                <div class="field">
+                  <label>Custo unitário (R$)</label
+                  ><input id="pCost" type="number" min="0" step="0.01" />
+                </div>
+                <div class="field">
+                  <label>Preço de venda (R$)</label
+                  ><input id="pPrice" type="number" min="0" step="0.01" />
+                </div>
+                <button
+                  class="btn primary"
+                  style="margin-top: 10px"
+                  type="submit"
+                >
+                  ＋ Salvar produto
+                </button>
+              </form>
+              <div id="productList" class="sub" style="margin-top: 12px"></div>
+            </div>
+          </section>
+          <section class="page" data-page="unidades">
+            <div class="card" style="box-shadow: none">
+              <h3>Lojas e unidades</h3>
+              <div class="sub">
+                Cadastre as lojas e o centro de distribuição.
+              </div>
+              <form id="storeForm" onsubmit="saveStore(event)">
+                <div class="field">
+                  <label>Nome da unidade *</label
+                  ><input id="storeName" required placeholder="Ex.: Loja 6" />
+                </div>
+                <button
+                  class="btn primary"
+                  style="margin-top: 10px"
+                  type="submit"
+                >
+                  ＋ Adicionar unidade
+                </button>
+              </form>
+              <div id="storeList" class="sub" style="margin-top: 12px"></div>
+            </div>
+          </section>
+          <section class="page" data-page="pedidos">
+            <div class="card" style="box-shadow: none">
+              <h3>Pedidos</h3>
+              <div class="sub">
+                Registre pedidos para relacionar às ocorrências.
+              </div>
+              <form id="orderForm" onsubmit="saveOrder(event)">
+                <div class="field">
+                  <label>Número do pedido *</label
+                  ><input id="oNumber" required placeholder="Ex.: 4500123" />
+                </div>
+                <div class="field">
+                  <label>Data</label><input id="oDate" type="date" />
+                </div>
+                <div class="field">
+                  <label>Fornecedor</label
+                  ><input id="oSupplier" placeholder="Fornecedor" />
+                </div>
+                <div class="field">
+                  <label>Unidade de destino</label
+                  ><select id="oUnit"></select>
+                </div>
+                <div class="field">
+                  <label>Valor total do pedido (R$)</label
+                  ><input id="oValue" type="number" min="0" step="0.01" />
+                </div>
+                <button
+                  class="btn primary"
+                  style="margin-top: 10px"
+                  type="submit"
+                >
+                  ＋ Salvar pedido
+                </button>
+              </form>
+              <div id="orderList" class="sub" style="margin-top: 12px"></div>
+            </div>
+          </section>
+          <section class="page" data-page="tipos">
+            <div class="card">
+              <h3>Tipos de avaria</h3>
+              <form class="filters" onsubmit="addType(event)">
+                <input id="typeName" required placeholder="Novo tipo" /><button
+                  class="btn primary"
+                >
+                  Adicionar tipo
+                </button>
+              </form>
+              <div id="typeList"></div>
+            </div>
+          </section>
+          <section class="page" data-page="config">
+            <div class="card" style="margin-bottom: 16px">
+              <h3>Usuários</h3>
+              <p class="sub">
+                Crie um acesso novo, ou repita um nome para trocar a senha.
+              </p>
+              <form class="filters" onsubmit="addUser(event)">
+                <input id="nUser" required placeholder="Usuário" /><input
+                  id="nPass"
+                  type="password"
+                  required
+                  minlength="4"
+                  placeholder="Senha"
+                /><button class="btn primary">Salvar usuário</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Configurações</h3>
+              <form onsubmit="saveCfg(event)" class="formgrid">
+                <div class="field">
+                  <label>Nome da empresa</label><input id="cName" required />
+                </div>
+                <div class="field">
+                  <label>Subtítulo</label><input id="cSub" />
+                </div>
+                <div class="field">
+                  <label>Trocar logo Chok Doce</label
+                  ><input
+                    type="file"
+                    accept="image/*"
+                    onchange="setLogo(event, 'logoChok')"
+                  />
+                </div>
+                <div class="field">
+                  <label>Trocar logo Grupo Arantes</label
+                  ><input
+                    type="file"
+                    accept="image/*"
+                    onchange="setLogo(event, 'logoGrupo')"
+                  />
+                </div>
+                <div class="field">
+                  <label>Segundos por loja na alternância</label
+                  ><input id="cSec" type="number" min="3" max="120" required />
+                </div>
+                <button class="btn primary">Salvar configurações</button>
+              </form>
+            </div>
+          </section>
+          <section class="page" data-page="relatorios">
+            <div class="card" id="stage">
+              <div class="logos stagelogos">
+                <img data-logo="logoChok" alt="Chok Doce" /><img
+                  data-logo="logoGrupo"
+                  alt="Grupo Arantes"
+                />
+              </div>
+              <div class="actions">
+                <button class="btn" onclick="step(-1)">‹ Anterior</button
+                ><button class="btn primary" id="playBtn" onclick="play()">
+                  ▶ Alternar lojas</button
+                ><button class="btn" onclick="step(1)">Próxima ›</button
+                ><button class="btn" onclick="fs($('stage'))">
+                  ⛶ Tela cheia
+                </button>
+              </div>
+              <h2 id="sName"></h2>
+              <div id="sLoss"></div>
+              <p id="sInfo" class="sub"></p>
+              <div class="bars" id="sTop"></div>
+            </div>
+            <div class="card" style="margin-top: 16px">
+              <h3>Perda em R$ por loja</h3>
+              <div class="bars" id="lossBars"></div>
+            </div>
+          </section>
+          <p class="note">
+            Os dados ficam salvos neste navegador. Faça backups periódicos.
+          </p>
+        </div>
+      </main>
+    </div>
+    <div
+      class="modalback"
+      id="modalback"
+      onclick="if (event.target === this) closeModal();"
+    >
+      <div class="modal">
+        <div class="modalhead">
+          <h2 id="modalTitle">Nova ocorrência</h2>
+          <button class="x" onclick="closeModal()">×</button>
+        </div>
+        <form id="recordForm" onsubmit="saveRecord(event)">
+          <input type="hidden" id="editId" />
+          <div class="formgrid">
+            <div class="field">
+              <label>Data da ocorrência *</label
+              ><input id="date" type="date" required />
+            </div>
+            <div class="field">
+              <label>Unidade *</label
+              ><select id="unit" required></select>
+            </div>
+            <div class="field">
+              <label>Código do produto</label
+              ><input
+                id="code"
+                list="productCodes"
+                placeholder="Ex.: 789000123"
+              /><datalist id="productCodes"></datalist>
+            </div>
+            <div class="field">
+              <label>Nome do produto *</label
+              ><input
+                id="product"
+                list="productNames"
+                required
+                placeholder="Selecione ou digite um produto"
+              /><datalist id="productNames"></datalist>
+            </div>
+            <div class="field">
+              <label>Fornecedor *</label
+              ><input
+                id="supplier"
+                list="suppliers"
+                required
+                placeholder="Ex.: Nestlé"
+              /><datalist id="suppliers"></datalist>
+            </div>
+            <div class="field">
+              <label>Tipo de avaria *</label
+              ><select id="type" required></select>
+            </div>
+            <div class="field">
+              <label>Quantidade *</label
+              ><input id="qty" type="number" min="1" step="1" required />
+            </div>
+            <div class="field">
+              <label>Custo unitário (R$)</label
+              ><input
+                id="cost"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+              />
+            </div>
+            <div class="field">
+              <label>Preço de venda unitário (R$)</label
+              ><input
+                id="price"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+              />
+            </div>
+            <div class="field">
+              <label>Pedido relacionado</label
+              ><select id="order">
+                <option value="">Sem pedido vinculado</option>
+              </select>
+            </div>
+            <div class="field span2">
+              <label>Observações</label
+              ><input id="notes" placeholder="Detalhes adicionais" />
+            </div>
+          </div>
+          <div class="modalactions">
+            <button type="button" class="btn" onclick="closeModal()">
+              Cancelar</button
+            ><button class="btn primary" type="submit">
+              Salvar ocorrência
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+      const load = (k, d) => {
+        try {
+          return JSON.parse(localStorage.getItem(k)) || d;
+        } catch (e) {
+          return d;
+        }
+      };
+      let units = load("chokUnits", [
+          "Loja 1",
+          "Loja 2",
+          "Loja 3",
+          "Loja 4",
+          "Loja 5",
+          "Depósito (CD)",
+        ]),
+        products = load("chokProducts", []),
+        orders = load("chokOrders", []);
+      const types = [
+        "Vencimento",
+        "Amassados",
+        "Embalagem rasgada",
+        "Vazando/estourado",
+      ];
+      const OLD = [
+        "1|2026-12-02",
+        "2|2026-12-04",
+        "3|2026-12-05",
+        "4|2026-12-07",
+        "5|2026-12-09",
+        "6|2026-12-10",
+        "7|2026-12-11",
+        "8|2026-12-12",
+      ];
+      let records = load("chokAvarias", []).filter(
+        (r) => !OLD.includes(r.id + "|" + r.date),
+      );
+      const $ = (id) => document.getElementById(id);
+      const money = (n) =>
+        Number(n || 0).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+      const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+      function persist() {
+        try {
+          localStorage.setItem("chokAvarias", JSON.stringify(records));
+          localStorage.setItem("chokUnits", JSON.stringify(units));
+          localStorage.setItem("chokProducts", JSON.stringify(products));
+          localStorage.setItem("chokOrders", JSON.stringify(orders));
+        } catch (e) {
+          alert(
+            "Não foi possível salvar neste navegador. Faça um backup completo.",
+          );
+        }
+      }
+      function populate() {
+        records.forEach((x) => {
+          if (!types.includes(x.type)) types.push(x.type);
+        });
+        $("unit").innerHTML = units
+          .map((x) => `<option>${x}</option>`)
+          .join("");
+        $("type").innerHTML = types
+          .map((x) => `<option>${x}</option>`)
+          .join("");
+        $("oUnit").innerHTML = units
+          .map((x) => `<option>${esc(x)}</option>`)
+          .join("");
+        $("fUnit").innerHTML =
+          '<option value="">Todas as unidades</option>' +
+          units.map((x) => `<option>${x}</option>`).join("");
+        $("fType").innerHTML =
+          '<option value="">Todos os tipos</option>' +
+          types.map((x) => `<option>${x}</option>`).join("");
+      }
+      function filtered() {
+        return records.filter(
+          (r) =>
+            (!$("fUnit").value || r.unit === $("fUnit").value) &&
+            (!$("fType").value || r.type === $("fType").value) &&
+            (!$("fSupplier").value || r.supplier === $("fSupplier").value) &&
+            (!$("fStart").value || r.date >= $("fStart").value) &&
+            (!$("fEnd").value || r.date <= $("fEnd").value),
+        );
+      }
+      function render() {
+        refreshMasters();
+        typeRows();
+        weeks();
+        $("suppliers").innerHTML = [
+          ...new Set(
+            [...products, ...records].map((x) => x.supplier).filter(Boolean),
+          ),
+        ]
+          .map((x) => `<option value="${esc(x)}">`)
+          .join("");
+        stage();
+        let a = filtered(),
+          qty = sum(a, (r) => +r.qty),
+          loss = sum(a, (r) => (+r.cost || 0) * (+r.qty || 0));
+        $("kTotal").textContent = a.length;
+        $("kUnits").textContent = new Set(a.map((r) => r.unit)).size;
+        $("kQty").textContent = qty.toLocaleString("pt-BR");
+        $("kLoss").textContent = money(loss);
+        $("rowCount").textContent = `${a.length} registro(s)`;
+        $("tbody").innerHTML = a
+          .slice()
+          .sort((x, y) => y.date.localeCompare(x.date))
+          .map(
+            (r) =>
+              `<tr><td>${r.date.split("-").reverse().join("/")}</td><td>${esc(r.unit)}</td><td><b>${esc(r.product)}</b><br><span style="color:#8792a3">${esc(r.code || "")}</span></td><td>${esc(r.supplier)}</td><td><span class="tag ${r.type === "Vencimento" ? "red" : r.type === "Amassados" ? "blue" : ""}">${esc(r.type)}</span></td><td>${r.qty}</td><td>${money(r.cost)}</td><td><b>${money((+r.cost || 0) * (+r.qty || 0))}</b></td><td><button class="edit" onclick="editRecord(${r.id})">Editar</button> · <button class="edit" style="color:#d45b62" onclick="deleteRecord(${r.id})">Excluir</button></td></tr>`,
+          )
+          .join("");
+        $("empty").style.display = a.length ? "none" : "block";
+        const unitVals = units.map((u) => ({
+          name: u.replace("Depósito (CD)", "CD"),
+          v: sum(
+            a.filter((r) => r.unit === u),
+            (r) => +r.qty,
+          ),
+        }));
+        drawBars("unitBars", unitVals);
+        const tv = types.map((t) => ({
+          name: t,
+          v: a.filter((r) => r.type === t).length,
+        }));
+        const colors = types.map(
+          (t, i) =>
+            ["#2875e5", "#e7a83e", "#e45d65", "#8b9bb5", "#2caa79", "#8a63d2"][
+              i % 6
+            ],
+        );
+        let total = tv.reduce((s, x) => s + x.v, 0),
+          start = 0,
+          stops = tv.map((x, i) => {
+            let from = start;
+            start += total ? (x.v / total) * 100 : 0;
+            return `${colors[i]} ${from}% ${start}%`;
+          });
+        $("donut").style.background = total
+          ? `conic-gradient(${stops.join(",")})`
+          : "#e8edf4";
+        $("typeLegend").innerHTML = tv
+          .map(
+            (x, i) =>
+              `<span><i class="dot" style="background:${colors[i]}"></i>${x.name} <b>${x.v}</b></span>`,
+          )
+          .join("");
+        let su = [...new Set(a.map((r) => r.supplier))]
+          .map((s) => ({
+            name: s,
+            v: sum(
+              a.filter((r) => r.supplier === s),
+              (r) => +r.qty,
+            ),
+          }))
+          .sort((x, y) => y.v - x.v)
+          .slice(0, 5);
+        drawBars("supplierBars", su);
+        let current = [...new Set(records.map((r) => r.supplier))].sort();
+        let old = $("fSupplier").value;
+        $("fSupplier").innerHTML =
+          '<option value="">Todos os fornecedores</option>' +
+          current.map((x) => `<option>${esc(x)}</option>`).join("");
+        $("fSupplier").value = old;
+      }
+      function drawBars(id, arr) {
+        let max = Math.max(1, ...arr.map((x) => x.v));
+        $(id).innerHTML = arr.length
+          ? arr
+              .map(
+                (x) =>
+                  `<div class="barrow"><span>${esc(x.name)}</span><div class="track"><div class="fill" style="width:${(x.v / max) * 100}%"></div></div><b>${x.v}</b></div>`,
+              )
+              .join("")
+          : '<span class="sub">Sem dados</span>';
+      }
+      function esc(s) {
+        return String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function openModal() {
+        $("recordForm").reset();
+        $("editId").value = "";
+        $("date").value = iso(new Date());
+        $("modalTitle").textContent = "Nova ocorrência";
+        $("modalback").classList.add("open");
+      }
+      function closeModal() {
+        $("modalback").classList.remove("open");
+      }
+      function saveRecord(e) {
+        e.preventDefault();
+        let id = $("editId").value;
+        let r = {
+          id: id ? +id : Date.now(),
+          date: $("date").value,
+          unit: $("unit").value,
+          code: $("code").value,
+          product: $("product").value,
+          supplier: $("supplier").value,
+          type: $("type").value,
+          qty: +$("qty").value,
+          cost: +$("cost").value || 0,
+          price: +$("price").value || 0,
+          order: $("order").value,
+          notes: $("notes").value,
+        };
+        if (id) records = records.map((x) => (x.id === +id ? r : x));
+        else records.push(r);
+        persist();
+        closeModal();
+        render();
+        toast("Ocorrência salva com sucesso.");
+      }
+      function editRecord(id) {
+        let r = records.find((x) => x.id === id);
+        if (!r) return;
+        openModal();
+        $("modalTitle").textContent = "Editar ocorrência";
+        $("editId").value = r.id;
+        for (let k of [
+          "date",
+          "unit",
+          "code",
+          "product",
+          "supplier",
+          "type",
+          "qty",
+          "cost",
+          "price",
+          "order",
+          "notes",
+        ])
+          $(k).value = r[k] ?? "";
+      }
+      function deleteRecord(id) {
+        if (confirm("Excluir esta ocorrência?")) {
+          records = records.filter((x) => x.id !== id);
+          persist();
+          render();
+          toast("Registro excluído.");
+        }
+      }
+      function clearFilters() {
+        ["fUnit", "fType", "fSupplier", "fStart", "fEnd"].forEach(
+          (x) => ($(x).value = ""),
+        );
+        render();
+      }
+      function toast(s) {
+        $("toast").textContent = s;
+        $("toast").style.display = "block";
+        setTimeout(() => ($("toast").style.display = "none"), 2400);
+      }
+      const iso = (d) =>
+        new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      const shift = (s, n) => {
+        const d = new Date(s + "T12:00");
+        d.setDate(d.getDate() + n);
+        return iso(d);
+      };
+      const weekEnd = (s) =>
+        shift(s, (4 - new Date(s + "T12:00").getDay() + 7) % 7);
+      const br = (s) => s.split("-").reverse().join("/");
+      function weeks() {
+        const a = $("fStart").value,
+          b = $("fEnd").value;
+        $("fWeek").innerHTML =
+          '<option value="">Semana (sex. a qui.)</option>' +
+          [...new Set(records.map((r) => weekEnd(r.date)))]
+            .sort()
+            .reverse()
+            .map((w) => `<option value="${w}">Até quinta ${br(w)}</option>`)
+            .join("");
+        $("fWeek").value = b && a === shift(b, -6) ? b : "";
+      }
+      function pickWeek() {
+        const w = $("fWeek").value;
+        $("fStart").value = w ? shift(w, -6) : "";
+        $("fEnd").value = w;
+        render();
+      }
+      const COLS = [
+        "date",
+        "unit",
+        "code",
+        "product",
+        "supplier",
+        "type",
+        "qty",
+        "cost",
+        "price",
+        "order",
+        "notes",
+      ];
+      function download(name, text, type) {
+        const url = URL.createObjectURL(new Blob([text], { type })),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function exportCSV() {
+        const cell = (r, k) => {
+          let v = String(r[k] ?? "");
+          if (k === "cost" || k === "price") v = v.replace(".", ",");
+          else if (/^[=+\-@]/.test(v)) v = "'" + v;
+          return '"' + v.replace(/"/g, '""') + '"';
+        };
+        download(
+          "registros_avarias_chok_doce.csv",
+          "\ufeff" +
+            [
+              COLS.join(";"),
+              ...records.map((r) => COLS.map((k) => cell(r, k)).join(";")),
+            ].join("\r\n"),
+          "text/csv;charset=utf-8",
+        );
+        toast("Arquivo CSV exportado.");
+      }
+      function parseCSV(t) {
+        const rows = [[]];
+        let v = "",
+          q = false;
+        for (let i = 0; i < t.length; i++) {
+          const c = t[i];
+          if (q) {
+            if (c !== '"') v += c;
+            else if (t[i + 1] === '"') {
+              v += '"';
+              i++;
+            } else q = false;
+          } else if (c === '"' && !v) q = true;
+          else if (c === ";") {
+            rows.at(-1).push(v);
+            v = "";
+          } else if (c === "\n") {
+            rows.at(-1).push(v);
+            v = "";
+            rows.push([]);
+          } else if (c !== "\r") v += c;
+        }
+        rows.at(-1).push(v);
+        return rows.filter((r) => r.some((x) => x.trim()));
+      }
+      const num = (v) => {
+        v = String(v || "").replace(/[R$\s]/g, "");
+        return (
+          Number(
+            v.includes(",") ? v.replace(/\./g, "").replace(",", ".") : v,
+          ) || 0
+        );
+      };
+      const toDate = (v) => {
+        const m = String(v)
+            .trim()
+            .match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/),
+          d = m
+            ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
+            : String(v).trim();
+        return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d)) ? d : "";
+      };
+      const key = (r) => JSON.stringify(COLS.map((k) => String(r[k] ?? "")));
+      function importCSV(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          let text;
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(fr.result);
+          } catch (x) {
+            text = new TextDecoder("windows-1252").decode(fr.result);
+          }
+          const [head = [], ...rows] = parseCSV(text.replace(/^\ufeff/, "")),
+            seen = new Set(records.map(key));
+          let added = 0,
+            dup = 0,
+            bad = 0;
+          for (const row of rows) {
+            const o = Object.fromEntries(
+              head.map((h, i) => [h.trim(), (row[i] || "").trim()]),
+            );
+            o.date = toDate(o.date || "");
+            o.qty = num(o.qty);
+            o.cost = num(o.cost);
+            o.price = num(o.price);
+            o.order = o.order || "";
+            o.notes = o.notes || "";
+            o.code = o.code || "";
+            if (
+              !(
+                o.date &&
+                o.unit &&
+                o.product &&
+                o.supplier &&
+                o.type &&
+                o.qty > 0
+              )
+            ) {
+              bad++;
+              continue;
+            }
+            if (seen.has(key(o))) {
+              dup++;
+              continue;
+            }
+            if (!units.includes(o.unit)) units.push(o.unit);
+            if (!types.includes(o.type)) types.push(o.type);
+            records.push({ ...o, id: Date.now() + added });
+            added++;
+          }
+          save("chokTypes", types);
+          persist();
+          populate();
+          render();
+          toast(`${added} importado(s), ${dup} repetido(s), ${bad} com erro.`);
+          e.target.value = "";
+        };
+        fr.readAsArrayBuffer(file);
+      }
+      function backup() {
+        download(
+          `backup_chok_doce_${iso(new Date())}.json`,
+          JSON.stringify({ records, units, products, orders, types, cfg }),
+          "application/json",
+        );
+      }
+      function restore(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        f.text()
+          .then((t) => {
+            const d = JSON.parse(t);
+            if (
+              ![d.records, d.units, d.products, d.orders].every(Array.isArray)
+            )
+              throw 0;
+            if (!confirm("Substituir todos os dados atuais pelo backup?"))
+              return;
+            ({ records, units, products, orders } = d);
+            if (d.types) {
+              types.splice(0, types.length, ...d.types);
+              save("chokTypes", types);
+            }
+            if (d.cfg) {
+              cfg = d.cfg;
+              save("chokCfg", cfg);
+              applyCfg();
+            }
+            persist();
+            populate();
+            clearFilters();
+            toast("Backup restaurado.");
+          })
+          .catch(() => toast("Arquivo de backup inválido."))
+          .finally(() => (e.target.value = ""));
+      }
+      function refreshMasters() {
+        const unitOpts = units
+          .map((x) => `<option value="${esc(x)}">${esc(x)}</option>`)
+          .join("");
+        const currentUnit = $("unit").value,
+          filterUnit = $("fUnit").value,
+          orderUnit = $("oUnit").value;
+        $("unit").innerHTML = unitOpts;
+        $("fUnit").innerHTML =
+          '<option value="">Todas as unidades</option>' + unitOpts;
+        $("oUnit").innerHTML = unitOpts;
+        if (units.includes(currentUnit)) $("unit").value = currentUnit;
+        if (units.includes(filterUnit)) $("fUnit").value = filterUnit;
+        if (units.includes(orderUnit)) $("oUnit").value = orderUnit;
+        $("productNames").innerHTML = products
+          .map((p) => `<option value="${esc(p.name)}">`)
+          .join("");
+        $("productCodes").innerHTML = products
+          .map((p) => `<option value="${esc(p.code || "")}">`)
+          .filter((x) => !x.includes('value=""'))
+          .join("");
+        let oldOrder = $("order").value;
+        $("order").innerHTML =
+          '<option value="">Sem pedido vinculado</option>' +
+          orders
+            .map(
+              (o) =>
+                `<option value="${esc(o.number)}">${esc(o.number)} — ${esc(o.supplier || "Fornecedor não informado")}</option>`,
+            )
+            .join("");
+        $("order").value = oldOrder;
+        $("productList").innerHTML = products.length
+          ? products
+              .map(
+                (p, i) =>
+                  `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><br>${esc(p.code || "Sem código")} · ${money(p.cost)} custo · ${money(p.price)} venda <button class="edit" onclick="removeProduct(${i})">Excluir</button></div>`,
+              )
+              .join("")
+          : "Nenhum produto cadastrado.";
+        $("storeList").innerHTML = units
+          .map(
+            (u, i) =>
+              `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(u)} <button class="edit" onclick="renameStore(${i})">Renomear</button> <button class="edit" style="color:#d45b62" onclick="removeStore(${i})">Excluir</button></div>`,
+          )
+          .join("");
+        $("orderList").innerHTML = orders.length
+          ? orders
+              .map(
+                (o, i) =>
+                  `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(o.number)}</b> · ${esc(o.supplier || "—")} · ${money(o.value)} <button class="edit" style="color:#d45b62" onclick="removeOrder(${i})">Excluir</button></div>`,
+              )
+              .join("")
+          : "Nenhum pedido cadastrado.";
+      }
+      function saveProduct(e) {
+        e.preventDefault();
+        let p = {
+          code: $("pCode").value.trim(),
+          name: $("pName").value.trim(),
+          supplier: $("pSupplier").value.trim(),
+          cost: +$("pCost").value || 0,
+          price: +$("pPrice").value || 0,
+        };
+        let i = products.findIndex(
+          (x) =>
+            (p.code && x.code === p.code) ||
+            x.name.toLowerCase() === p.name.toLowerCase(),
+        );
+        if (i >= 0) products[i] = p;
+        else products.push(p);
+        persist();
+        $("productForm").reset();
+        refreshMasters();
+        toast("Produto cadastrado/atualizado.");
+      }
+      function removeProduct(i) {
+        if (
+          confirm(
+            "Excluir este produto do cadastro? Os registros de avarias existentes serão mantidos.",
+          )
+        ) {
+          products.splice(i, 1);
+          persist();
+          refreshMasters();
+        }
+      }
+      function saveStore(e) {
+        e.preventDefault();
+        let n = $("storeName").value.trim();
+        if (units.some((x) => x.toLowerCase() === n.toLowerCase())) {
+          toast("Essa unidade já está cadastrada.");
+          return;
+        }
+        units.push(n);
+        persist();
+        $("storeForm").reset();
+        populate();
+        render();
+        toast("Unidade adicionada.");
+      }
+      function renameStore(i) {
+        let n = prompt("Novo nome da unidade:", units[i]);
+        if (!n || !n.trim()) return;
+        if (
+          units.some(
+            (u, j) => j !== i && u.toLowerCase() === n.trim().toLowerCase(),
+          )
+        ) {
+          toast("Já existe uma unidade com esse nome.");
+          return;
+        }
+        let old = units[i];
+        units[i] = n.trim();
+        records = records.map((r) =>
+          r.unit === old ? { ...r, unit: units[i] } : r,
+        );
+        orders = orders.map((o) =>
+          o.unit === old ? { ...o, unit: units[i] } : o,
+        );
+        persist();
+        populate();
+        render();
+      }
+      function removeStore(i) {
+        let name = units[i];
+        if (records.some((r) => r.unit === name)) {
+          toast(
+            "Não é possível excluir: existem avarias vinculadas a esta unidade.",
+          );
+          return;
+        }
+        if (confirm(`Excluir ${name} do cadastro?`)) {
+          units.splice(i, 1);
+          persist();
+          populate();
+          render();
+        }
+      }
+      function saveOrder(e) {
+        e.preventDefault();
+        let o = {
+          number: $("oNumber").value.trim(),
+          date: $("oDate").value,
+          supplier: $("oSupplier").value.trim(),
+          unit: $("oUnit").value,
+          value: +$("oValue").value || 0,
+        };
+        let i = orders.findIndex((x) => x.number === o.number);
+        if (i >= 0) orders[i] = o;
+        else orders.push(o);
+        persist();
+        $("orderForm").reset();
+        refreshMasters();
+        toast("Pedido cadastrado/atualizado.");
+      }
+      function removeOrder(i) {
+        let n = orders[i].number;
+        if (records.some((r) => r.order === n)) {
+          toast("Pedido vinculado a avarias: não pode ser excluído.");
+          return;
+        }
+        if (confirm("Excluir este pedido?")) {
+          orders.splice(i, 1);
+          persist();
+          refreshMasters();
+        }
+      }
+      $("product").addEventListener("change", () => {
+        let p = products.find(
+          (x) =>
+            x.name.toLowerCase() === $("product").value.toLowerCase() ||
+            (x.code && x.code === $("code").value),
+        );
+        if (p) {
+          $("code").value = p.code || "";
+          $("supplier").value = p.supplier || $("supplier").value;
+          $("cost").value = p.cost || "";
+          $("price").value = p.price || "";
+        }
+      });
+      $("code").addEventListener("change", () => {
+        let p = products.find((x) => x.code && x.code === $("code").value);
+        if (p) {
+          $("product").value = p.name;
+          $("supplier").value = p.supplier || "";
+          $("cost").value = p.cost || "";
+          $("price").value = p.price || "";
+        }
+      });
+
+      const save = (k, v) => {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {
+          toast("Não foi possível salvar neste navegador.");
+        }
+      };
+      let cfg = load("chokCfg", {
+        name: "CHOK DOCE",
+        sub: "Gestão operacional",
+        sec: 8,
+        theme: "light",
+      });
+      load("chokTypes", []).forEach((t) => {
+        if (!types.includes(t)) types.push(t);
+      });
+      const saved = load("chokTypes", null);
+      if (saved) types.splice(0, types.length, ...saved);
+      function applyCfg() {
+        document.documentElement.dataset.theme = cfg.theme;
+        $("themeBtn").textContent =
+          cfg.theme === "dark" ? "☀ Claro" : "☾ Escuro";
+        $("bName").textContent = $("cName").value = cfg.name;
+        $("bSub").textContent = $("cSub").value = cfg.sub;
+        $("cSec").value = cfg.sec;
+        for (const k of ["logoChok", "logoGrupo"]) {
+          if (cfg[k]) $(k).src = cfg[k];
+          document.querySelector(`[data-logo=${k}]`).src = $(k).src;
+        }
+      }
+      function syncLoginLogos() {
+        $("loginLogoChok").src = $("logoChok").src;
+        $("loginLogoGrupo").src = $("logoGrupo").src;
+      }
+      function toggleTheme() {
+        cfg.theme = cfg.theme === "dark" ? "light" : "dark";
+        save("chokCfg", cfg);
+        applyCfg();
+      }
+      function saveCfg(e) {
+        e.preventDefault();
+        Object.assign(cfg, {
+          name: $("cName").value,
+          sub: $("cSub").value,
+          sec: +$("cSec").value,
+        });
+        save("chokCfg", cfg);
+        applyCfg();
+        stop();
+        toast("Configurações salvas.");
+      }
+      function setLogo(e, k) {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 700000) {
+          toast("Use uma imagem menor que 700 KB.");
+          return;
+        }
+        const fr = new FileReader();
+        fr.onload = () => {
+          cfg[k] = fr.result;
+          save("chokCfg", cfg);
+          applyCfg();
+        };
+        fr.readAsDataURL(f);
+      }
+      function fs(el) {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (el.requestFullscreen)
+          el.requestFullscreen().catch(() =>
+            toast("Tela cheia bloqueada pelo navegador."),
+          );
+        else toast("Este aparelho não permite tela cheia.");
+      }
+      let at = 0,
+        timer = null;
+      function stage() {
+        const a = filtered(),
+          loss = (l) => sum(l, (r) => r.qty * r.cost);
+        const t = units
+            .map((u) => ({ name: u, v: loss(a.filter((r) => r.unit === u)) }))
+            .sort((x, y) => y.v - x.v),
+          max = Math.max(1, ...t.map((x) => x.v));
+        const bar = (x, m) =>
+          `<div class="barrow"><span>${esc(x.name)}</span><div class="track"><div class="fill" style="width:${(x.v / m) * 100}%"></div></div><b>${money(x.v)}</b></div>`;
+        $("lossBars").innerHTML = t.map((x) => bar(x, max)).join("");
+        if (!units.length) return;
+        at = (at + units.length) % units.length;
+        const u = units[at],
+          l = a.filter((r) => r.unit === u);
+        $("sName").textContent = u;
+        $("sLoss").textContent = money(loss(l));
+        $("sInfo").textContent =
+          `${l.length} ocorrência(s), ${sum(l, (r) => +r.qty)} item(ns). Loja ${at + 1} de ${units.length}.`;
+        const p = [...new Set(l.map((r) => r.product))]
+          .map((n) => ({ name: n, v: loss(l.filter((r) => r.product === n)) }))
+          .sort((x, y) => y.v - x.v)
+          .slice(0, 3);
+        $("sTop").innerHTML =
+          p.map((x) => bar(x, p[0].v || 1)).join("") ||
+          "<p>Sem perdas no período.</p>";
+      }
+      function step(n) {
+        at += n;
+        stage();
+      }
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        $("playBtn").textContent = "▶ Alternar lojas";
+      }
+      function play() {
+        if (timer) return stop();
+        timer = setInterval(() => step(1), cfg.sec * 1000);
+        $("playBtn").textContent = "❚❚ Pausar";
+      }
+      function addType(e) {
+        e.preventDefault();
+        const n = $("typeName").value.trim();
+        if (!n || types.some((t) => t.toLowerCase() === n.toLowerCase()))
+          return toast("Esse tipo já existe.");
+        types.push(n);
+        save("chokTypes", types);
+        e.target.reset();
+        populate();
+        render();
+      }
+      function removeType(i) {
+        if (records.some((r) => r.type === types[i]))
+          return toast("Há avarias com esse tipo. Altere-as antes.");
+        types.splice(i, 1);
+        save("chokTypes", types);
+        populate();
+        render();
+      }
+      function typeRows() {
+        $("typeList").innerHTML = types
+          .map(
+            (t, i) =>
+              `<p>${esc(t)} <button class="edit" onclick="removeType(${i})">Excluir</button></p>`,
+          )
+          .join("");
+      }
+      const TITLES = {
+        inicio: "Visão geral",
+        registros: "Registros de avarias",
+        relatorios: "Perdas por loja",
+        produtos: "Produtos",
+        unidades: "Lojas e CD",
+        pedidos: "Pedidos",
+        tipos: "Tipos de avaria",
+        config: "Configurações",
+      };
+      function route() {
+        const h = location.hash.slice(1),
+          p = TITLES[h] ? h : "inicio";
+        document
+          .querySelectorAll(".page")
+          .forEach((e) => (e.hidden = e.dataset.page !== p));
+        document
+          .querySelectorAll("[data-go]")
+          .forEach((e) => e.classList.toggle("active", e.dataset.go === p));
+        $("pageTitle").textContent = TITLES[p];
+        document.querySelector(".content>.filters").hidden = ![
+          "inicio",
+          "registros",
+          "relatorios",
+        ].includes(p);
+        if (p !== "relatorios") stop();
+        scrollTo(0, 0);
+      }
+      addEventListener("hashchange", route);
+      applyCfg();
+      syncLoginLogos();
+      populate();
+      render();
+      route();
+
+      let users = load("chokUsers", {});
+      const hash = async (t) =>
+        [
+          ...new Uint8Array(
+            await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)),
+          ),
+        ]
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      const first = () => !Object.keys(users).length;
+      if (first()) {
+        $("lTitle").textContent = "Crie seu primeiro acesso";
+      }
+      try {
+        if (users[sessionStorage.getItem("chokLogged")])
+          $("login").hidden = true;
+      } catch (e) {}
+      document.body.classList.toggle("login-open", !$("login").hidden);
+      async function setUser(n, p) {
+        users[n] = await hash(n + ":" + p);
+        save("chokUsers", users);
+      }
+      async function enter(e) {
+        e.preventDefault();
+        const n = $("lUser").value.trim().toLowerCase(),
+          p = $("lPass").value;
+        if (!n) return;
+        if (first()) await setUser(n, p);
+        else if (users[n] !== (await hash(n + ":" + p))) {
+          $("lMsg").textContent = "Usuário ou senha incorretos.";
+          return;
+        }
+        try {
+          sessionStorage.setItem("chokLogged", n);
+        } catch (x) {}
+        $("lMsg").textContent = "";
+        $("lPass").value = "";
+        current = n;
+        who();
+        $("login").hidden = true;
+        document.body.classList.remove("login-open");
+      }
+      async function addUser(e) {
+        e.preventDefault();
+        const f = e.target,
+          n = $("nUser").value.trim().toLowerCase();
+        if (!n) return;
+        await setUser(n, $("nPass").value);
+        f.reset();
+        toast("Usuário salvo.");
+      }
+      let current = "";
+      function who() {
+        let n = "";
+        try {
+          n = sessionStorage.getItem("chokLogged") || n;
+        } catch (e) {}
+        n = n || current;
+        const t = n.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+        $("uName").textContent = t;
+        $("uIni").textContent = t.charAt(0);
+      }
+      who();
+      addEventListener("click", (e) => {
+        if (!$("menu").contains(e.target)) $("menu").open = false;
+      });
+      function logout() {
+        current = "";
+        $("menu").open = false;
+        try {
+          sessionStorage.removeItem("chokLogged");
+        } catch (e) {}
+        stop();
+        syncLoginLogos();
+        $("lTitle").textContent = "Entrar";
+        $("login").hidden = false;
+        document.body.classList.add("login-open");
+      }
+    </script>
+  </body>
+</html>
