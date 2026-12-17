@@ -729,6 +729,45 @@
         grid-template-columns: minmax(210px, 0.8fr) minmax(0, 2fr);
         margin-bottom: 20px;
       }
+      .supplier-auth-card,
+      .supplier-data-status {
+        max-width: 860px;
+        margin: 0 auto 20px;
+      }
+      .supplier-auth-card h3 {
+        margin: 0 0 8px;
+      }
+      .supplier-auth-card > p,
+      .supplier-data-status > p {
+        color: var(--muted);
+      }
+      .supplier-auth-card .formgrid {
+        margin-top: 16px;
+      }
+      .supabase-error {
+        margin: 12px 0 0;
+        color: #c34e55 !important;
+      }
+      .supplier-data-status .actions {
+        margin-top: 12px;
+      }
+      .supplier-debt-intro-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        margin-bottom: 12px;
+      }
+      .supplier-debt-intro-heading h3 {
+        margin: 0;
+      }
+      .supplier-debt-account {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .page[data-page="fornecedores"] .card {
         border-color: #cbd6e5;
         box-shadow: 0 8px 24px rgba(25, 42, 70, 0.1);
@@ -816,6 +855,32 @@
         font-weight: 750;
         font-variant-numeric: tabular-nums;
       }
+      .supplier-debt-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .supplier-debt-status.open {
+        background: #fff3dc;
+        color: #94620d;
+      }
+      .supplier-debt-status.paid {
+        background: #e7f7ef;
+        color: #237b55;
+      }
+      .supplier-debt-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
       .supplier-debt-description {
         margin: 7px 0 0;
         color: var(--muted);
@@ -845,6 +910,14 @@
         border-color: #3c4b65;
         background: #202d42;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      html[data-theme="dark"] .supplier-debt-status.open {
+        background: #47391f;
+        color: #f0c66f;
+      }
+      html[data-theme="dark"] .supplier-debt-status.paid {
+        background: #1e4034;
+        color: #82d3aa;
       }
       @media (max-width: 720px) {
         #stage .stage-watermark {
@@ -1939,6 +2012,63 @@
             </div>
           </section>
           <section class="page" data-page="fornecedores">
+            <div class="card supplier-auth-card" id="supplierAuthPanel">
+              <h3>Acessar dados compartilhados</h3>
+              <p>
+                Entre com uma conta autorizada do Supabase. O cadastro de
+                usuários é controlado pelo administrador do projeto.
+              </p>
+              <form id="supplierAuthForm" onsubmit="signInSupplierAuth(event)">
+                <div class="formgrid">
+                  <div class="field">
+                    <label for="supplierAuthEmailInput">E-mail</label>
+                    <input
+                      id="supplierAuthEmailInput"
+                      type="email"
+                      autocomplete="username"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="supplierAuthPassword">Senha</label>
+                    <input
+                      id="supplierAuthPassword"
+                      type="password"
+                      autocomplete="current-password"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="modalactions">
+                  <button class="btn primary" id="supplierAuthSubmit" type="submit">
+                    Entrar
+                  </button>
+                </div>
+              </form>
+              <p id="supplierAuthError" class="supabase-error" role="alert" hidden></p>
+            </div>
+            <div class="card supplier-data-status" id="supplierDataStatus" hidden>
+              <p id="supplierDataStatusText" role="status"></p>
+              <div class="actions">
+                <button
+                  class="btn primary"
+                  id="supplierRetryButton"
+                  onclick="retrySupplierData()"
+                  hidden
+                >
+                  Tentar novamente
+                </button>
+                <button
+                  class="btn"
+                  id="supplierDataSignOut"
+                  onclick="signOutSupplierAuth()"
+                  hidden
+                >
+                  Sair do Supabase
+                </button>
+              </div>
+            </div>
+            <div id="supplierDebtWorkspace" hidden>
             <div class="grid supplier-debt-summary">
               <div class="card">
                 <div class="kpi-top">Total em aberto</div>
@@ -1950,7 +2080,19 @@
                 </p>
               </div>
               <div class="card supplier-debt-intro">
-                <h3>Controle de valores devidos</h3>
+                <div class="supplier-debt-intro-heading">
+                  <h3>Controle de valores devidos</h3>
+                  <div class="supplier-debt-account">
+                    <span id="supplierAuthEmail" class="sub"></span>
+                    <button
+                      class="btn"
+                      type="button"
+                      onclick="signOutSupplierAuth()"
+                    >
+                      Sair
+                    </button>
+                  </div>
+                </div>
                 <p>
                   Cadastre cada pendência com o fornecedor, o valor em aberto e
                   uma descrição para identificar a origem do débito.
@@ -2022,9 +2164,11 @@
               </div>
               <div id="supplierDebtList" class="supplier-debt-list"></div>
             </div>
+            </div>
           </section>
           <p class="note">
-            Os dados ficam salvos neste navegador. Faça backups periódicos.
+            Os demais dados ficam salvos neste navegador. As pendências de
+            fornecedores são compartilhadas no Supabase; faça backups periódicos.
           </p>
         </div>
       </main>
@@ -2126,6 +2270,7 @@
       </div>
     </div>
     <div class="toast" id="toast"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       const load = (k, d) => {
         try {
@@ -2144,7 +2289,22 @@
         ]),
         products = load("chokProducts", []),
         orders = load("chokOrders", []),
-        supplierDebts = load("chokSupplierDebts", []);
+        supplierDebts = [],
+        legacySupplierDebts = load("chokSupplierDebts", []);
+      const SUPABASE_URL = "https://edynsequupmpjihoyduu.supabase.co",
+        SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7KGEhtQB1syEu8XzorDYYg_W81q_A8H",
+        SUPPLIER_DEBTS_TABLE = "pendencias_fornecedores",
+        SUPPLIER_AUTH_TABLE = "usuarios_autorizados",
+        SUPPLIER_DEBTS_MIGRATION_KEY = "chokSupplierDebtsSupabaseMigrationV1",
+        SUPPLIER_DEBTS_SOURCE_KEY = "chokSupplierDebtsSourceId";
+      let supabaseClient = null,
+        supplierAuthUser = null,
+        supplierAuthSubscription = null,
+        supplierRealtimeChannel = null,
+        supplierDebtsLoaded = false,
+        supplierDebtsLoading = false,
+        supplierSessionVersion = 0,
+        supplierSessionUserId = null;
       const types = [
         "Vencimento",
         "Amassados",
@@ -2187,41 +2347,6 @@
           currency: "BRL",
         });
       const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
-      function normalizeSupplierDebts() {
-        if (!Array.isArray(supplierDebts)) {
-          supplierDebts = [];
-          return;
-        }
-        let nextId = 1;
-        const ids = new Set();
-        supplierDebts = supplierDebts
-          .filter((entry) => entry && typeof entry === "object")
-          .map((entry) => {
-            const suppliedId = Number(entry.id),
-              id =
-                Number.isSafeInteger(suppliedId) &&
-                suppliedId > 0 &&
-                !ids.has(suppliedId)
-                  ? suppliedId
-                  : nextId;
-            ids.add(id);
-            nextId = Math.max(nextId, id + 1);
-            return {
-              id,
-              supplier: String(entry.supplier || "").trim(),
-              amount: Number(entry.amount),
-              description: String(entry.description || "").trim(),
-            };
-          })
-          .filter(
-            (entry) =>
-              entry.supplier &&
-              Number.isFinite(entry.amount) &&
-              entry.amount > 0 &&
-              entry.description,
-          );
-      }
-      normalizeSupplierDebts();
       function persist() {
         try {
           localStorage.setItem("chokAvarias", JSON.stringify(records));
@@ -2229,10 +2354,6 @@
           localStorage.setItem("chokProducts", JSON.stringify(products));
           localStorage.setItem("chokOrders", JSON.stringify(orders));
           localStorage.setItem("chokStoreLosses", JSON.stringify(storeLosses));
-          localStorage.setItem(
-            "chokSupplierDebts",
-            JSON.stringify(supplierDebts),
-          );
           return true;
         } catch (e) {
           alert(
@@ -2630,7 +2751,10 @@
             types,
             cfg,
             storeLosses,
-            supplierDebts,
+            supplierDebts: supplierDebtsLoaded
+              ? supplierDebts
+              : legacySupplierDebts,
+            localSupplierDebts: legacySupplierDebts,
           }),
           "application/json",
         );
@@ -2639,19 +2763,69 @@
         const f = e.target.files[0];
         if (!f) return;
         f.text()
-          .then((t) => {
+          .then(async (t) => {
             const d = JSON.parse(t);
             if (
               ![d.records, d.units, d.products, d.orders].every(Array.isArray) ||
               (d.supplierDebts !== undefined &&
-                !Array.isArray(d.supplierDebts))
+                !Array.isArray(d.supplierDebts)) ||
+              (d.localSupplierDebts !== undefined &&
+                !Array.isArray(d.localSupplierDebts))
             )
               throw 0;
-            if (!confirm("Substituir todos os dados atuais pelo backup?"))
+            if (
+              !confirm(
+                "Substituir os dados locais e importar as pendências deste backup? Pendências compartilhadas existentes no Supabase não serão apagadas.",
+              )
+            )
               return;
             ({ records, units, products, orders } = d);
-            supplierDebts = d.supplierDebts || [];
-            normalizeSupplierDebts();
+            if (
+              d.supplierDebts !== undefined ||
+              d.localSupplierDebts !== undefined
+            ) {
+              const sourceId = supplierDebtSourceId(),
+                rows = [
+                  ...(d.localSupplierDebts || []),
+                  ...(d.supplierDebts || []),
+                ],
+                byLegacyId = new Map();
+              rows.forEach((row, index) => {
+                if (!row || typeof row !== "object") return;
+                const legacyId =
+                  row.legacyId ||
+                  row.legacy_id ||
+                  `${sourceId}:${String(row.id ?? index + 1)}`,
+                uuidId =
+                  typeof row.id === "string" &&
+                  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+                    row.id,
+                  ),
+                normalized = {
+                  ...row,
+                  id: uuidId ? row.id : String(row.id ?? index + 1),
+                  supplier: row.supplier || row.fornecedor || "",
+                  amount: Number(row.amount ?? row.valor_devido),
+                  description: row.description || row.descricao || "",
+                  status:
+                    row.status === "quitado" || row.status === "pago"
+                      ? "quitado"
+                      : "aberto",
+                  legacyId,
+                };
+                const existing = byLegacyId.get(legacyId);
+                if (!existing || (uuidId && !existing.isUuid))
+                  byLegacyId.set(legacyId, { ...normalized, isUuid: uuidId });
+              });
+              legacySupplierDebts = [...byLegacyId.values()].map(
+                ({ isUuid, ...row }) => row,
+              );
+              localStorage.setItem(
+                "chokSupplierDebts",
+                JSON.stringify(legacySupplierDebts),
+              );
+              localStorage.removeItem(SUPPLIER_DEBTS_MIGRATION_KEY);
+            }
             storeLosses =
               d.storeLosses &&
               typeof d.storeLosses === "object" &&
@@ -2668,12 +2842,27 @@
               save("chokCfg", cfg);
               applyCfg();
             }
-            persist();
+            const persisted = persist();
             populate();
             clearFilters();
+            if (!persisted) return;
+            if (supplierAuthUser && legacySupplierDebts.length) {
+              try {
+                await migrateLocalSupplierDebts(supplierAuthUser);
+                await loadSupplierDebts();
+              } catch (error) {
+                showSupplierDataStatus(
+                  `Dados locais restaurados, mas não foi possível importar as pendências para o Supabase: ${error.message || error}`,
+                  true,
+                );
+                return;
+              }
+            }
             toast("Backup restaurado.");
           })
-          .catch(() => toast("Arquivo de backup inválido."))
+          .catch((error) =>
+            toast(`Falha ao restaurar backup: ${error.message || "arquivo inválido."}`),
+          )
           .finally(() => (e.target.value = ""));
       }
       function refreshMasters() {
@@ -2850,14 +3039,20 @@
         }
       }
       function renderSupplierDebts() {
-        const total = sum(supplierDebts, (debt) => debt.amount),
+        const openDebts = supplierDebts.filter(
+            (debt) => debt.status === "aberto",
+          ),
           count = supplierDebts.length,
+          total = sum(openDebts, (debt) => debt.amount),
           suppliers = new Set(
             [
               ...supplierDebts.map((debt) => debt.supplier),
               ...products.map((product) => product.supplier),
               ...records.map((record) => record.supplier),
-            ].filter((supplier) => typeof supplier === "string" && supplier.trim()),
+            ].filter(
+              (supplier) =>
+                typeof supplier === "string" && supplier.trim(),
+            ),
           );
         $("supplierDebtTotal").textContent = money(total);
         $("supplierDebtCount").textContent =
@@ -2871,30 +3066,375 @@
         $("supplierDebtList").innerHTML = count
           ? supplierDebts
               .slice()
-              .sort((a, b) => b.id - a.id)
-              .map(
-                (debt) =>
-                  `<article class="supplier-debt-row">
-                    <div class="supplier-debt-main">
-                      <div class="supplier-debt-row-header">
-                        <h4>${esc(debt.supplier)}</h4>
-                        <span class="supplier-debt-amount">${money(debt.amount)}</span>
-                      </div>
-                      <p class="supplier-debt-description">${esc(debt.description)}</p>
-                    </div>
-                    <div class="supplier-debt-actions">
-                      <button class="edit" onclick="editSupplierDebt(${debt.id})">Editar</button>
-                      <button class="edit supplier-debt-delete" onclick="deleteSupplierDebt(${debt.id})">Excluir</button>
-                    </div>
-                  </article>`,
+              .sort(
+                (a, b) =>
+                  new Date(b.createdAt).getTime() -
+                  new Date(a.createdAt).getTime(),
               )
+              .map((debt) => {
+                const isOpen = debt.status === "aberto",
+                  created = new Date(debt.createdAt);
+                return `<article class="supplier-debt-row">
+                  <div class="supplier-debt-main">
+                    <div class="supplier-debt-row-header">
+                      <h4>${esc(debt.supplier)}</h4>
+                      <span class="supplier-debt-amount">${money(debt.amount)}</span>
+                    </div>
+                    <p class="supplier-debt-description">${esc(debt.description)}</p>
+                    <div class="supplier-debt-meta">
+                      <span class="supplier-debt-status ${isOpen ? "open" : "paid"}">${isOpen ? "Em aberto" : "Quitada"}</span>
+                      <span>Criada em ${Number.isNaN(created.getTime()) ? "—" : created.toLocaleString("pt-BR")}</span>
+                    </div>
+                  </div>
+                  <div class="supplier-debt-actions">
+                    <button class="edit" onclick="editSupplierDebt('${debt.id}')">Editar</button>
+                    <button class="edit" onclick="toggleSupplierDebtStatus('${debt.id}')">${isOpen ? "Marcar quitada" : "Reabrir"}</button>
+                    <button class="edit supplier-debt-delete" onclick="deleteSupplierDebt('${debt.id}')">Excluir</button>
+                  </div>
+                </article>`;
+              })
               .join("")
           : '<p class="supplier-debt-empty">Nenhuma pendência cadastrada. Adicione um fornecedor, o valor devido e uma descrição.</p>';
       }
-      function nextSupplierDebtId() {
-        return (
-          supplierDebts.reduce((max, debt) => Math.max(max, debt.id), 0) + 1
+      function mapSupplierDebt(row) {
+        return {
+          id: row.id,
+          supplier: row.fornecedor,
+          amount: Number(row.valor_devido),
+          description: row.descricao,
+          status: row.status,
+          createdAt: row.created_at,
+          userId: row.user_id,
+          legacyId: row.legacy_id,
+        };
+      }
+      async function loadSupplierDebts() {
+        const { data, error } = await supabaseClient
+          .from(SUPPLIER_DEBTS_TABLE)
+          .select(
+            "id, fornecedor, valor_devido, descricao, status, created_at, user_id, legacy_id",
+          )
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        supplierDebts = (data || []).map(mapSupplierDebt);
+        supplierDebtsLoaded = true;
+        renderSupplierDebts();
+      }
+      function localSupplierDebtRows() {
+        const raw = localStorage.getItem("chokSupplierDebts");
+        if (!raw) return [];
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved))
+          throw new Error("O cadastro local de pendências está inválido.");
+        return saved.map((entry, index) => {
+          const supplier = String(entry?.supplier || "").trim(),
+            amount = Number(entry?.amount),
+            description = String(entry?.description || "").trim();
+          if (
+            !supplier ||
+            !Number.isFinite(amount) ||
+            amount <= 0 ||
+            !description
+          )
+            throw new Error(
+              `A pendência local ${index + 1} está incompleta. Os dados locais foram preservados.`,
+            );
+          return {
+            id: String(entry.id ?? index + 1),
+            supplier,
+            amount,
+            description,
+            status: entry.status === "quitado" ? "quitado" : "aberto",
+            legacyId: entry.legacyId || entry.legacy_id || null,
+          };
+        });
+      }
+      function supplierDebtSourceId() {
+        let sourceId = localStorage.getItem(SUPPLIER_DEBTS_SOURCE_KEY);
+        if (!sourceId) {
+          sourceId = crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          localStorage.setItem(SUPPLIER_DEBTS_SOURCE_KEY, sourceId);
+        }
+        return sourceId;
+      }
+      async function migrateLocalSupplierDebts(user) {
+        if (localStorage.getItem(SUPPLIER_DEBTS_MIGRATION_KEY)) return;
+        const sourceId = supplierDebtSourceId(),
+          legacyRowsById = new Map();
+        localSupplierDebtRows().forEach((row) => {
+          const legacyId = row.legacyId || `${sourceId}:${row.id}`,
+            isUuid =
+              typeof row.id === "string" &&
+              /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+                row.id,
+              ),
+            existing = legacyRowsById.get(legacyId);
+          if (!existing || (isUuid && !existing.isUuid))
+            legacyRowsById.set(legacyId, { ...row, legacyId, isUuid });
+        });
+        const legacyRows = [...legacyRowsById.values()].map(
+          ({ isUuid, ...row }) => row,
         );
+        if (!legacyRows.length) {
+          localStorage.setItem(
+            SUPPLIER_DEBTS_MIGRATION_KEY,
+            JSON.stringify({ userId: user.id, count: 0 }),
+          );
+          return;
+        }
+        const legacyIds = legacyRows.map((row) => row.legacyId),
+          uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+          legacyUuidRows = legacyRows.filter((row) =>
+            uuidPattern.test(row.id),
+          ),
+          existingIds = new Set();
+        if (legacyUuidRows.length) {
+          const { data, error } = await supabaseClient
+            .from(SUPPLIER_DEBTS_TABLE)
+            .select("id")
+            .in(
+              "id",
+              legacyUuidRows.map((row) => row.id),
+            );
+          if (error) throw error;
+          (data || []).forEach((row) => existingIds.add(row.id));
+        }
+        const rowsToInsert = legacyRows
+          .map((row, index) => ({ ...row, legacyId: legacyIds[index] }))
+          .filter((row) => !existingIds.has(row.id))
+          .map((row) => ({
+            ...(uuidPattern.test(row.id) ? { id: row.id } : {}),
+            fornecedor: row.supplier,
+            valor_devido: row.amount,
+            descricao: row.description,
+            status: row.status,
+            legacy_id: row.legacyId,
+          }));
+        if (rowsToInsert.length) {
+          const { error } = await supabaseClient
+            .from(SUPPLIER_DEBTS_TABLE)
+            .upsert(rowsToInsert, {
+              onConflict: "legacy_id",
+              ignoreDuplicates: true,
+            });
+          if (error) throw error;
+        }
+        const { data: migrated, error: verifyError } = await supabaseClient
+          .from(SUPPLIER_DEBTS_TABLE)
+          .select("id, legacy_id");
+        if (verifyError) throw verifyError;
+        const migratedIds = new Set((migrated || []).map((row) => row.id)),
+          migratedLegacyIds = new Set(
+            (migrated || []).map((row) => row.legacy_id).filter(Boolean),
+          );
+        const missing = legacyRows.some((row, index) =>
+          uuidPattern.test(row.id)
+            ? !migratedIds.has(row.id)
+            : !migratedLegacyIds.has(legacyIds[index]),
+        );
+        if (missing)
+          throw new Error(
+            "A verificação da migração local não encontrou todas as pendências no banco.",
+          );
+        localStorage.setItem(
+          SUPPLIER_DEBTS_MIGRATION_KEY,
+          JSON.stringify({
+            userId: user.id,
+            count: legacyRows.length,
+            completedAt: new Date().toISOString(),
+          }),
+        );
+        toast(
+          `${legacyRows.length} pendência(s) local(is) confirmada(s) no Supabase. A cópia local foi mantida.`,
+        );
+      }
+      function showSupplierAuthError(message) {
+        $("supplierAuthError").textContent = message;
+        $("supplierAuthError").hidden = false;
+      }
+      function showSupplierDataStatus(message, retry = false) {
+        $("supplierDebtWorkspace").hidden = true;
+        $("supplierAuthPanel").hidden = true;
+        $("supplierDataStatus").hidden = false;
+        $("supplierDataStatusText").textContent = message;
+        $("supplierRetryButton").hidden = !retry;
+        $("supplierDataSignOut").hidden = !supplierAuthUser;
+      }
+      async function subscribeSupplierDebtChanges() {
+        if (supplierRealtimeChannel)
+          await supabaseClient.removeChannel(supplierRealtimeChannel);
+        supplierRealtimeChannel = supabaseClient
+          .channel(`supplier-debts:${supplierAuthUser.id}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: SUPPLIER_DEBTS_TABLE,
+            },
+            () => {
+              loadSupplierDebts().catch((error) =>
+                showSupplierDataStatus(
+                  `Falha ao atualizar pendências em tempo real: ${error.message || error}`,
+                  true,
+                ),
+              );
+            },
+          )
+          .subscribe((status) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT")
+              toast(
+                "A atualização em tempo real não conectou. Confira a publicação Realtime no SQL.",
+              );
+          });
+      }
+      async function handleSupplierAuthSession(user) {
+        const nextUserId = user?.id || null;
+        if (
+          nextUserId === supplierSessionUserId &&
+          (supplierDebtsLoading || supplierDebtsLoaded || !user)
+        )
+          return;
+        supplierSessionUserId = nextUserId;
+        const version = ++supplierSessionVersion;
+        supplierAuthUser = user;
+        supplierDebtsLoaded = false;
+        supplierDebts = [];
+        renderSupplierDebts();
+        if (supplierRealtimeChannel) {
+          await supabaseClient.removeChannel(supplierRealtimeChannel);
+          supplierRealtimeChannel = null;
+        }
+        if (!user) {
+          supplierDebtsLoading = false;
+          $("supplierAuthPanel").hidden = false;
+          $("supplierAuthError").hidden = true;
+          $("supplierDataStatus").hidden = true;
+          $("supplierDebtWorkspace").hidden = true;
+          return;
+        }
+        supplierDebtsLoading = true;
+        showSupplierDataStatus("Conectando ao banco e verificando os dados locais…");
+        $("supplierAuthEmail").textContent = user.email || user.id;
+        try {
+          const {
+            data: authorization,
+            error: authorizationError,
+          } = await supabaseClient
+            .from(SUPPLIER_AUTH_TABLE)
+            .select("user_id")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (authorizationError) throw authorizationError;
+          if (!authorization) {
+            showSupplierDataStatus(
+              "Esta conta ainda não está autorizada para acessar os dados. Peça ao administrador para autorizá-la no Supabase e tente novamente.",
+              true,
+            );
+            return;
+          }
+          await migrateLocalSupplierDebts(user);
+          if (version !== supplierSessionVersion) return;
+          await loadSupplierDebts();
+          if (version !== supplierSessionVersion) return;
+          $("supplierAuthPanel").hidden = true;
+          $("supplierDataStatus").hidden = true;
+          $("supplierDebtWorkspace").hidden = false;
+          await subscribeSupplierDebtChanges();
+        } catch (error) {
+          if (version !== supplierSessionVersion) return;
+          showSupplierDataStatus(
+            `Não foi possível carregar o Controle de Fornecedores: ${error.message || error}`,
+            true,
+          );
+        } finally {
+          if (version === supplierSessionVersion)
+            supplierDebtsLoading = false;
+        }
+      }
+      async function initSupabase() {
+        if (!window.supabase || !window.supabase.createClient) {
+          showSupplierAuthError(
+            "A biblioteca Supabase não carregou. Verifique a conexão com a internet e recarregue a página.",
+          );
+          $("supplierAuthSubmit").disabled = true;
+          return;
+        }
+        supabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY,
+          {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true,
+            },
+          },
+        );
+        const authListener = supabaseClient.auth.onAuthStateChange(
+          (_event, session) => {
+            setTimeout(() => {
+              handleSupplierAuthSession(session?.user || null).catch(
+                (error) =>
+                  showSupplierAuthError(
+                    `Falha ao atualizar a sessão Supabase: ${error.message || error}`,
+                  ),
+              );
+            }, 0);
+          },
+        );
+        supplierAuthSubscription = authListener.data.subscription;
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) {
+          showSupplierAuthError(
+            `Não foi possível verificar a sessão Supabase: ${error.message}`,
+          );
+          return;
+        }
+        await handleSupplierAuthSession(data.session?.user || null);
+      }
+      async function signInSupplierAuth(e) {
+        e.preventDefault();
+        if (!supabaseClient) {
+          showSupplierAuthError("A conexão com o Supabase não está disponível.");
+          return;
+        }
+        const button = $("supplierAuthSubmit");
+        button.disabled = true;
+        $("supplierAuthError").hidden = true;
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+              email: $("supplierAuthEmailInput").value.trim(),
+              password: $("supplierAuthPassword").value,
+            });
+          if (error) throw error;
+          $("supplierAuthPassword").value = "";
+          await handleSupplierAuthSession(data.user);
+        } catch (error) {
+          showSupplierAuthError(
+            `Não foi possível entrar: ${error.message || error}`,
+          );
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function signOutSupplierAuth() {
+        if (!supabaseClient) return;
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+          await handleSupplierAuthSession(null);
+        } catch (error) {
+          toast(`Falha ao sair do Supabase: ${error.message || error}`);
+        }
+      }
+      async function retrySupplierData() {
+        if (supplierAuthUser)
+          await handleSupplierAuthSession(supplierAuthUser);
       }
       function resetSupplierDebtForm() {
         $("supplierDebtForm").reset();
@@ -2902,15 +3442,14 @@
         $("supplierDebtFormTitle").textContent = "Cadastrar pendência";
         $("supplierDebtSubmit").textContent = "Cadastrar pendência";
       }
-      function saveSupplierDebt(e) {
+      async function saveSupplierDebt(e) {
         e.preventDefault();
+        if (!supplierAuthUser || !supplierDebtsLoaded)
+          return toast("Entre no Supabase antes de salvar pendências.");
         const supplier = $("supplierDebtSupplier").value.trim(),
           amount = Number($("supplierDebtAmount").value),
           description = $("supplierDebtDescription").value.trim(),
-          editingId = Number($("supplierDebtId").value),
-          existingIndex = $("supplierDebtId").value
-            ? supplierDebts.findIndex((debt) => debt.id === editingId)
-            : -1;
+          editingId = $("supplierDebtId").value;
         if (
           !supplier ||
           !description ||
@@ -2921,40 +3460,42 @@
           toast("Informe fornecedor, valor devido e descrição válidos.");
           return;
         }
-        if ($("supplierDebtId").value && existingIndex < 0) {
-          toast("A pendência selecionada não foi encontrada.");
-          resetSupplierDebtForm();
-          return;
-        }
-        const debt = {
-          id:
-            existingIndex >= 0
-              ? supplierDebts[existingIndex].id
-              : nextSupplierDebtId(),
-          supplier,
-          amount: Math.round(amount * 100) / 100,
-          description,
+        const payload = {
+          fornecedor: supplier,
+          valor_devido: Math.round(amount * 100) / 100,
+          descricao: description,
         };
-        const previous =
-          existingIndex >= 0 ? supplierDebts[existingIndex] : null;
-        if (existingIndex >= 0) supplierDebts[existingIndex] = debt;
-        else supplierDebts.push(debt);
-        if (!persist()) {
-          if (previous) supplierDebts[existingIndex] = previous;
-          else supplierDebts.pop();
-          return;
+        if (!editingId) payload.user_id = supplierAuthUser.id;
+        const button = $("supplierDebtSubmit");
+        button.disabled = true;
+        try {
+          const query = supabaseClient.from(SUPPLIER_DEBTS_TABLE);
+          const result = editingId
+            ? await query
+                .update(payload)
+                .eq("id", editingId)
+                .select("id")
+                .maybeSingle()
+            : await query.insert(payload).select("id").single();
+          if (result.error) throw result.error;
+          if (!result.data)
+            throw new Error("A pendência não foi encontrada para salvar.");
+          await loadSupplierDebts();
+          resetSupplierDebtForm();
+          toast(editingId ? "Pendência atualizada no Supabase." : "Pendência cadastrada no Supabase.");
+        } catch (error) {
+          toast(`Falha ao salvar pendência: ${error.message || error}`);
+        } finally {
+          button.disabled = false;
         }
-        resetSupplierDebtForm();
-        renderSupplierDebts();
-        toast(previous ? "Pendência atualizada." : "Pendência cadastrada.");
       }
       function editSupplierDebt(id) {
-        const debt = supplierDebts.find((entry) => entry.id === Number(id));
+        const debt = supplierDebts.find((entry) => entry.id === id);
         if (!debt) {
           toast("A pendência selecionada não foi encontrada.");
           return;
         }
-        $("supplierDebtId").value = String(debt.id);
+        $("supplierDebtId").value = debt.id;
         $("supplierDebtSupplier").value = debt.supplier;
         $("supplierDebtAmount").value = String(debt.amount);
         $("supplierDebtDescription").value = debt.description;
@@ -2963,25 +3504,47 @@
         $("supplierDebtForm").scrollIntoView({ behavior: "smooth" });
         $("supplierDebtSupplier").focus();
       }
-      function deleteSupplierDebt(id) {
-        const index = supplierDebts.findIndex(
-          (entry) => entry.id === Number(id),
-        );
-        if (index < 0) {
-          toast("A pendência selecionada não foi encontrada.");
-          return;
+      async function toggleSupplierDebtStatus(id) {
+        if (!supplierAuthUser || !supplierDebtsLoaded)
+          return toast("Entre no Supabase antes de atualizar pendências.");
+        const debt = supplierDebts.find((entry) => entry.id === id);
+        if (!debt) return toast("A pendência selecionada não foi encontrada.");
+        const nextStatus = debt.status === "aberto" ? "quitado" : "aberto";
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPPLIER_DEBTS_TABLE)
+            .update({ status: nextStatus })
+            .eq("id", id)
+            .select("id")
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) return toast("A pendência não foi encontrada no banco.");
+          await loadSupplierDebts();
+        } catch (error) {
+          toast(`Falha ao atualizar o status: ${error.message || error}`);
         }
-        if (!confirm(`Excluir a pendência de ${supplierDebts[index].supplier}?`))
-          return;
-        const [removed] = supplierDebts.splice(index, 1);
-        if (!persist()) {
-          supplierDebts.splice(index, 0, removed);
-          return;
+      }
+      async function deleteSupplierDebt(id) {
+        if (!supplierAuthUser || !supplierDebtsLoaded)
+          return toast("Entre no Supabase antes de excluir pendências.");
+        const debt = supplierDebts.find((entry) => entry.id === id);
+        if (!debt) return toast("A pendência selecionada não foi encontrada.");
+        if (!confirm(`Excluir a pendência de ${debt.supplier}?`)) return;
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPPLIER_DEBTS_TABLE)
+            .delete()
+            .eq("id", id)
+            .select("id");
+          if (error) throw error;
+          if (!data?.length)
+            return toast("A pendência não foi encontrada no banco.");
+          if ($("supplierDebtId").value === id) resetSupplierDebtForm();
+          await loadSupplierDebts();
+          toast("Pendência excluída do Supabase.");
+        } catch (error) {
+          toast(`Falha ao excluir pendência: ${error.message || error}`);
         }
-        if (Number($("supplierDebtId").value) === removed.id)
-          resetSupplierDebtForm();
-        renderSupplierDebts();
-        toast("Pendência excluída.");
       }
       $("product").addEventListener("change", () => {
         let p = products.find(
@@ -3268,9 +3831,17 @@
             toast("Não foi possível sincronizar o cadastro de fornecedores.");
             return;
           }
-          supplierDebts = updated;
-          normalizeSupplierDebts();
-          renderSupplierDebts();
+          legacySupplierDebts = updated;
+          localStorage.removeItem(SUPPLIER_DEBTS_MIGRATION_KEY);
+          if (supplierAuthUser)
+            migrateLocalSupplierDebts(supplierAuthUser)
+              .then(loadSupplierDebts)
+              .catch((error) =>
+                showSupplierDataStatus(
+                  `Não foi possível importar as alterações locais: ${error.message || error}`,
+                  true,
+                ),
+              );
         } catch {
           toast("Não foi possível sincronizar o cadastro de fornecedores.");
         }
@@ -3358,6 +3929,11 @@
         $("login").hidden = false;
         document.body.classList.add("login-open");
       }
+      initSupabase().catch((error) =>
+        showSupplierAuthError(
+          `Não foi possível iniciar a conexão Supabase: ${error.message || error}`,
+        ),
+      );
     </script>
   </body>
 </html>
