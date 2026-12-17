@@ -562,23 +562,142 @@
         display: none;
       }
       #stage {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
         text-align: center;
+      }
+      #stage .stage-watermark {
+        position: absolute;
+        z-index: 0;
+        right: 24px;
+        bottom: 20px;
+        width: 150px;
+        height: 150px;
+        object-fit: contain;
+        opacity: 0.1;
+        pointer-events: none;
+        filter: grayscale(1) invert(1);
+        mix-blend-mode: multiply;
+      }
+      html[data-theme="dark"] #stage .stage-watermark {
+        filter: grayscale(1);
+        mix-blend-mode: screen;
+      }
+      #stage .stage-content {
+        position: relative;
+        z-index: 1;
       }
       #stage .actions {
         justify-content: center;
       }
+      #stage .stagelogos {
+        width: 180px;
+        margin-bottom: 12px;
+      }
       #sName {
-        font-size: 32px;
-        margin: 28px 0 0;
+        margin: 16px 0 0;
+        font-size: 28px;
       }
       #sLoss {
-        font-size: clamp(40px, 9vw, 110px);
+        font-size: clamp(38px, 7vw, 88px);
+        line-height: 1.05;
         font-weight: 800;
         color: var(--red);
       }
       #stage .bars {
         max-width: 600px;
         margin: auto;
+      }
+      #stage .loss-editor-label {
+        display: block;
+        margin: 8px 0 5px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      #stage .loss-editor {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      #stage .loss-editor span {
+        color: var(--red);
+        font-size: 20px;
+        font-weight: 800;
+      }
+      #stage #stageLossInput {
+        width: min(230px, 58vw);
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--white);
+        color: var(--ink);
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        text-align: center;
+      }
+      #stage #stageLossInput:focus {
+        border-color: var(--blue);
+        outline: 0;
+        box-shadow: 0 0 0 3px #2875e522;
+      }
+      #stage #stageLossInput:disabled {
+        opacity: 0.6;
+      }
+      #stage .loss-scale-hint {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      #stage #stageLossError {
+        margin: 5px 0 0;
+        color: var(--red);
+        font-size: 11px;
+      }
+      #stage #sInfo {
+        margin: 8px 0 10px;
+      }
+      #lossBars .barrow {
+        grid-template-columns: minmax(85px, 120px) minmax(80px, 1fr) 100px 48px;
+        gap: 10px;
+      }
+      #lossBars .loss-track {
+        height: 12px;
+      }
+      #lossBars .loss-fill {
+        background: linear-gradient(90deg, #f6a0a5, #e45d65);
+        transition: width 180ms ease;
+      }
+      #lossBars .loss-percent {
+        color: var(--muted);
+        font-size: 10px;
+        text-align: right;
+      }
+      .loss-filter-note {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      @media (max-width: 720px) {
+        #stage .stage-watermark {
+          right: 12px;
+          bottom: 12px;
+          width: 90px;
+          height: 90px;
+          opacity: 0.1;
+        }
+        #lossBars .barrow {
+          grid-template-columns: minmax(68px, 85px) minmax(40px, 1fr) 78px 38px;
+          gap: 6px;
+          font-size: 10px;
+        }
+        #lossBars .loss-percent {
+          font-size: 9px;
+        }
       }
       #stage:fullscreen {
         overflow: auto;
@@ -1559,29 +1678,64 @@
           </section>
           <section class="page" data-page="relatorios">
             <div class="card" id="stage">
-              <div class="logos stagelogos">
-                <img data-logo="logoChok" alt="Chok Doce" /><img
-                  data-logo="logoGrupo"
-                  alt="Grupo Arantes"
-                />
+              <img
+                class="stage-watermark"
+                id="stageWatermark"
+                alt=""
+                aria-hidden="true"
+              />
+              <div class="stage-content">
+                <div class="logos stagelogos">
+                  <img data-logo="logoChok" alt="Chok Doce" /><img
+                    data-logo="logoGrupo"
+                    alt="Grupo Arantes"
+                  />
+                </div>
+                <div class="actions">
+                  <button class="btn" onclick="step(-1)">‹ Anterior</button
+                  ><button class="btn primary" id="playBtn" onclick="play()">
+                    ▶ Alternar lojas</button
+                  ><button class="btn" onclick="step(1)">Próxima ›</button
+                  ><button class="btn" onclick="fs($('stage'))">
+                    ⛶ Tela cheia
+                  </button>
+                </div>
+                <h2 id="sName"></h2>
+                <div id="sLoss"></div>
+                <label class="loss-editor-label" for="stageLossInput">
+                  Editar perda desta unidade (R$)
+                </label>
+                <div class="loss-editor">
+                  <span aria-hidden="true">R$</span>
+                  <input
+                    id="stageLossInput"
+                    type="number"
+                    min="0"
+                    max="100000"
+                    step="0.01"
+                    value="0"
+                    inputmode="decimal"
+                    aria-describedby="stageLossScale stageLossError"
+                    oninput="editStageLoss()"
+                    onblur="normalizeStageLoss()"
+                  />
+                </div>
+                <p class="loss-scale-hint" id="stageLossScale">
+                  De R$ 0 a R$ 100.000 por unidade
+                </p>
+                <p id="stageLossError" role="alert" hidden></p>
+                <p id="sInfo" class="sub"></p>
+                <div class="bars" id="sTop"></div>
               </div>
-              <div class="actions">
-                <button class="btn" onclick="step(-1)">‹ Anterior</button
-                ><button class="btn primary" id="playBtn" onclick="play()">
-                  ▶ Alternar lojas</button
-                ><button class="btn" onclick="step(1)">Próxima ›</button
-                ><button class="btn" onclick="fs($('stage'))">
-                  ⛶ Tela cheia
-                </button>
-              </div>
-              <h2 id="sName"></h2>
-              <div id="sLoss"></div>
-              <p id="sInfo" class="sub"></p>
-              <div class="bars" id="sTop"></div>
             </div>
             <div class="card" style="margin-top: 16px">
-              <h3>Perda em R$ por loja</h3>
+              <h3>Perdas informadas por unidade</h3>
               <div class="bars" id="lossBars"></div>
+              <p class="loss-filter-note">
+                Use o filtro de unidade para navegar por uma loja específica.
+                Período, tipo e fornecedor filtram as ocorrências, não os totais
+                manuais desta aba.
+              </p>
             </div>
           </section>
           <p class="note">
@@ -1724,7 +1878,23 @@
       let records = load("chokAvarias", []).filter(
         (r) => !OLD.includes(r.id + "|" + r.date),
       );
+      let storeLosses = load("chokStoreLosses", {});
+      if (
+        !storeLosses ||
+        typeof storeLosses !== "object" ||
+        Array.isArray(storeLosses)
+      )
+        storeLosses = {};
       const $ = (id) => document.getElementById(id);
+      function normalizeStoreLosses() {
+        units.forEach((unit) => {
+          const value = Number(storeLosses[unit]);
+          storeLosses[unit] = Number.isFinite(value)
+            ? Math.round(Math.min(100000, Math.max(0, value)) * 100) / 100
+            : 0;
+        });
+      }
+      normalizeStoreLosses();
       const money = (n) =>
         Number(n || 0).toLocaleString("pt-BR", {
           style: "currency",
@@ -1737,6 +1907,7 @@
           localStorage.setItem("chokUnits", JSON.stringify(units));
           localStorage.setItem("chokProducts", JSON.stringify(products));
           localStorage.setItem("chokOrders", JSON.stringify(orders));
+          localStorage.setItem("chokStoreLosses", JSON.stringify(storeLosses));
         } catch (e) {
           alert(
             "Não foi possível salvar neste navegador. Faça um backup completo.",
@@ -2123,7 +2294,15 @@
       function backup() {
         download(
           `backup_chok_doce_${iso(new Date())}.json`,
-          JSON.stringify({ records, units, products, orders, types, cfg }),
+          JSON.stringify({
+            records,
+            units,
+            products,
+            orders,
+            types,
+            cfg,
+            storeLosses,
+          }),
           "application/json",
         );
       }
@@ -2140,6 +2319,13 @@
             if (!confirm("Substituir todos os dados atuais pelo backup?"))
               return;
             ({ records, units, products, orders } = d);
+            storeLosses =
+              d.storeLosses &&
+              typeof d.storeLosses === "object" &&
+              !Array.isArray(d.storeLosses)
+                ? d.storeLosses
+                : {};
+            normalizeStoreLosses();
             if (d.types) {
               types.splice(0, types.length, ...d.types);
               save("chokTypes", types);
@@ -2251,6 +2437,7 @@
           return;
         }
         units.push(n);
+        storeLosses[n] = 0;
         persist();
         $("storeForm").reset();
         populate();
@@ -2270,6 +2457,10 @@
         }
         let old = units[i];
         units[i] = n.trim();
+        if (old !== units[i]) {
+          storeLosses[units[i]] = storeLosses[old] || 0;
+          delete storeLosses[old];
+        }
         records = records.map((r) =>
           r.unit === old ? { ...r, unit: units[i] } : r,
         );
@@ -2290,6 +2481,7 @@
         }
         if (confirm(`Excluir ${name} do cadastro?`)) {
           units.splice(i, 1);
+          delete storeLosses[name];
           persist();
           populate();
           render();
@@ -2376,6 +2568,7 @@
           if (cfg[k]) $(k).src = cfg[k];
           document.querySelector(`[data-logo=${k}]`).src = $(k).src;
         }
+        $("stageWatermark").src = $("logoGrupo").src;
       }
       function syncLoginLogos() {
         $("loginLogoChok").src = $("logoChok").src;
@@ -2423,24 +2616,89 @@
       }
       let at = 0,
         timer = null;
+      function stageUnits() {
+        const selected = $("fUnit").value;
+        return selected ? units.filter((unit) => unit === selected) : units;
+      }
+      function renderLossBars() {
+        const visibleUnits = stageUnits();
+        $("lossBars").innerHTML = visibleUnits.length
+          ? visibleUnits
+              .map((unit) => {
+                const value = storeLosses[unit] || 0,
+                  percent = (value / 100000) * 100,
+                  percentLabel = percent.toLocaleString("pt-BR", {
+                    maximumFractionDigits: 1,
+                  });
+                return `<div class="barrow">
+                  <span>${esc(unit)}</span>
+                  <div class="track loss-track" role="progressbar" aria-label="Perdas em ${esc(unit)}" aria-valuemin="0" aria-valuemax="100000" aria-valuenow="${value}" aria-valuetext="${money(value)} de ${money(100000)}">
+                    <div class="fill loss-fill" style="width:${percent}%"></div>
+                  </div>
+                  <b>${money(value)}</b>
+                  <span class="loss-percent">${percentLabel}%</span>
+                </div>`;
+              })
+              .join("")
+          : '<p class="sub">Nenhuma unidade para exibir.</p>';
+      }
+      function editStageLoss() {
+        const visibleUnits = stageUnits(),
+          unit = visibleUnits[at],
+          input = $("stageLossInput"),
+          value = Number(input.value);
+        if (!unit) return;
+        if (!input.value || !input.checkValidity() || !Number.isFinite(value)) {
+          $("stageLossError").textContent =
+            "Informe um valor entre R$ 0 e R$ 100.000.";
+          $("stageLossError").hidden = false;
+          return;
+        }
+        storeLosses[unit] = value;
+        save("chokStoreLosses", storeLosses);
+        $("stageLossError").hidden = true;
+        $("sLoss").textContent = money(value);
+        renderLossBars();
+      }
+      function normalizeStageLoss() {
+        const visibleUnits = stageUnits(),
+          unit = visibleUnits[at],
+          input = $("stageLossInput");
+        if (!unit || input.checkValidity()) return;
+        input.value = String(storeLosses[unit] || 0);
+        $("stageLossError").textContent =
+          "O valor anterior foi mantido. Use um valor entre R$ 0 e R$ 100.000.";
+        $("stageLossError").hidden = false;
+      }
       function stage() {
         const a = filtered(),
           loss = (l) => sum(l, (r) => r.qty * r.cost);
-        const t = units
-            .map((u) => ({ name: u, v: loss(a.filter((r) => r.unit === u)) }))
-            .sort((x, y) => y.v - x.v),
-          max = Math.max(1, ...t.map((x) => x.v));
+        normalizeStoreLosses();
+        renderLossBars();
         const bar = (x, m) =>
           `<div class="barrow"><span>${esc(x.name)}</span><div class="track"><div class="fill" style="width:${(x.v / m) * 100}%"></div></div><b>${money(x.v)}</b></div>`;
-        $("lossBars").innerHTML = t.map((x) => bar(x, max)).join("");
-        if (!units.length) return;
-        at = (at + units.length) % units.length;
-        const u = units[at],
+        const visibleUnits = stageUnits();
+        if (!visibleUnits.length) {
+          $("sName").textContent = "Nenhuma unidade cadastrada";
+          $("sLoss").textContent = money(0);
+          $("stageLossInput").value = "";
+          $("stageLossInput").disabled = true;
+          $("sInfo").textContent = "Cadastre uma unidade para informar perdas.";
+          $("sTop").innerHTML = "";
+          return;
+        }
+        $("stageLossInput").disabled = false;
+        at =
+          ((at % visibleUnits.length) + visibleUnits.length) %
+          visibleUnits.length;
+        const u = visibleUnits[at],
           l = a.filter((r) => r.unit === u);
         $("sName").textContent = u;
-        $("sLoss").textContent = money(loss(l));
+        $("sLoss").textContent = money(storeLosses[u]);
+        $("stageLossInput").value = String(storeLosses[u]);
+        $("stageLossError").hidden = true;
         $("sInfo").textContent =
-          `${l.length} ocorrência(s), ${sum(l, (r) => +r.qty)} item(ns). Loja ${at + 1} de ${units.length}.`;
+          `${l.length} ocorrência(s) filtrada(s), ${sum(l, (r) => +r.qty)} item(ns). Unidade ${at + 1} de ${visibleUnits.length}.`;
         const p = [...new Set(l.map((r) => r.product))]
           .map((n) => ({ name: n, v: loss(l.filter((r) => r.product === n)) }))
           .sort((x, y) => y.v - x.v)
@@ -2450,7 +2708,9 @@
           "<p>Sem perdas no período.</p>";
       }
       function step(n) {
-        at += n;
+        const visibleUnits = stageUnits();
+        if (!visibleUnits.length) return;
+        at = (at + n + visibleUnits.length) % visibleUnits.length;
         stage();
       }
       function stop() {
