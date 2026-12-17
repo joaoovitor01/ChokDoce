@@ -802,11 +802,88 @@
       .supplier-debt-list-card {
         margin-top: 20px;
       }
+      .product-form-card,
+      .product-list-card {
+        margin-top: 16px;
+      }
       .page[data-page="fornecedores"] .supplier-debt-form-card {
         border-top: 3px solid var(--blue);
       }
       .page[data-page="fornecedores"] .supplier-debt-list-card {
         border-top: 3px solid #e45d65;
+      }
+      .page[data-page="produtos"] .product-form-card {
+        border-top: 3px solid var(--blue);
+      }
+      .page[data-page="produtos"] .product-list-card {
+        border-top: 3px solid #e45d65;
+      }
+      .product-form-card h3 {
+        margin: 0 0 6px;
+      }
+      .product-form-card > .sub {
+        margin: 0;
+      }
+      .product-form-card .formgrid {
+        margin-top: 16px;
+      }
+      .product-form-card .supabase-error {
+        margin-top: 12px;
+      }
+      .product-form-card .modalactions {
+        margin-top: 16px;
+      }
+      .product-list {
+        padding: 4px 19px;
+      }
+      .product-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 12px 0;
+        padding: 16px;
+        border: 1px solid #dce5f1;
+        border-radius: 10px;
+        background: #f9fbfe;
+        box-shadow: 0 2px 8px rgba(25, 42, 70, 0.05);
+      }
+      .product-main {
+        min-width: 0;
+      }
+      .product-row-heading {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+      }
+      .product-row-heading h4 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 14px;
+      }
+      .product-code,
+      .product-meta {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .product-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin-top: 8px;
+      }
+      .product-actions {
+        display: flex;
+        flex: 0 0 auto;
+      }
+      .product-delete {
+        color: #d45b62;
+      }
+      .product-empty {
+        padding: 28px 12px;
+        color: var(--muted);
+        text-align: center;
       }
       .supplier-debt-form-card .formgrid {
         margin-top: 16px;
@@ -911,6 +988,11 @@
         background: #202d42;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       }
+      html[data-theme="dark"] .product-row {
+        border-color: #3c4b65;
+        background: #202d42;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
       html[data-theme="dark"] .supplier-debt-status.open {
         background: #47391f;
         color: #f0c66f;
@@ -945,6 +1027,15 @@
           padding: 14px;
         }
         .supplier-debt-list {
+          padding: 0 14px;
+        }
+        .product-row {
+          flex-direction: column;
+          gap: 10px;
+          margin: 10px 0;
+          padding: 14px;
+        }
+        .product-list {
           padding: 0 14px;
         }
       }
@@ -1793,39 +1884,79 @@
             </div>
           </section>
           <section class="page" data-page="produtos">
-            <div class="card" style="box-shadow: none">
-              <h3>Produtos</h3>
-              <div class="sub">Cadastro de código, fornecedor e valores.</div>
-              <form id="productForm" onsubmit="saveProduct(event)">
-                <div class="field">
-                  <label>Código</label
-                  ><input id="pCode" placeholder="Código / EAN" />
-                </div>
-                <div class="field">
-                  <label>Descrição *</label
-                  ><input id="pName" required placeholder="Nome do produto" />
-                </div>
-                <div class="field">
-                  <label>Fornecedor</label
-                  ><input id="pSupplier" placeholder="Fornecedor" />
-                </div>
-                <div class="field">
-                  <label>Custo unitário (R$)</label
-                  ><input id="pCost" type="number" min="0" step="0.01" />
-                </div>
-                <div class="field">
-                  <label>Preço de venda (R$)</label
-                  ><input id="pPrice" type="number" min="0" step="0.01" />
-                </div>
+            <div class="card product-form-card">
+              <h3>Cadastrar produto</h3>
+              <p class="sub">
+                Inclua o código, o fornecedor e os valores para compartilhar o
+                produto com as demais unidades.
+              </p>
+              <div class="sub" id="productDataStatus" role="status" aria-live="polite" hidden>
+                <span id="productDataStatusText"></span>
                 <button
-                  class="btn primary"
-                  style="margin-top: 10px"
-                  type="submit"
+                  class="edit"
+                  id="productRetryButton"
+                  type="button"
+                  onclick="retryProductSync()"
+                  hidden
                 >
-                  ＋ Salvar produto
+                  Tentar novamente
                 </button>
+              </div>
+              <form id="productForm" onsubmit="saveProduct(event)">
+                <div class="formgrid">
+                  <div class="field span2">
+                    <label for="pName">Descrição *</label>
+                    <input
+                      id="pName"
+                      required
+                      maxlength="200"
+                      placeholder="Nome do produto"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="pCode">Código / EAN</label>
+                    <input id="pCode" placeholder="Ex.: 7890000000000" />
+                  </div>
+                  <div class="field">
+                    <label for="pSupplier">Fornecedor</label>
+                    <input id="pSupplier" placeholder="Nome do fornecedor" />
+                  </div>
+                  <div class="field">
+                    <label for="pCost">Custo unitário (R$)</label>
+                    <input
+                      id="pCost"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      placeholder="0,00"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="pPrice">Preço de venda (R$)</label>
+                    <input
+                      id="pPrice"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      placeholder="0,00"
+                    />
+                  </div>
+                </div>
+                <div class="modalactions">
+                  <button class="btn primary" id="productSubmit" type="submit">
+                    ＋ Salvar produto
+                  </button>
+                </div>
               </form>
-              <div id="productList" class="sub" style="margin-top: 12px"></div>
+            </div>
+            <div class="card tablecard product-list-card">
+              <div class="tablehead">
+                <h3>Produtos cadastrados</h3>
+                <span id="productListCount" class="sub">0 produtos</span>
+              </div>
+              <div id="productList" class="product-list"></div>
             </div>
           </section>
           <section class="page" data-page="unidades">
@@ -2167,8 +2298,8 @@
             </div>
           </section>
           <p class="note">
-            Os demais dados ficam salvos neste navegador. As pendências de
-            fornecedores são compartilhadas no Supabase; faça backups periódicos.
+            Produtos e pendências de fornecedores são compartilhados no Supabase.
+            Os demais dados ficam salvos neste navegador; faça backups periódicos.
           </p>
         </div>
       </main>
@@ -2287,12 +2418,13 @@
           "Loja 5",
           "Depósito (CD)",
         ]),
-        products = load("chokProducts", []),
+        products = [],
         orders = load("chokOrders", []),
         supplierDebts = [],
         legacySupplierDebts = load("chokSupplierDebts", []);
       const SUPABASE_URL = "https://edynsequupmpjihoyduu.supabase.co",
         SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7KGEhtQB1syEu8XzorDYYg_W81q_A8H",
+        PRODUCTS_TABLE = "produtos",
         SUPPLIER_DEBTS_TABLE = "pendencias_fornecedores",
         SUPPLIER_AUTH_TABLE = "usuarios_autorizados",
         SUPPLIER_DEBTS_MIGRATION_KEY = "chokSupplierDebtsSupabaseMigrationV1",
@@ -2301,6 +2433,9 @@
         supplierAuthUser = null,
         supplierAuthSubscription = null,
         supplierRealtimeChannel = null,
+        productRealtimeChannel = null,
+        productsLoaded = false,
+        productsAuthorized = false,
         supplierDebtsLoaded = false,
         supplierDebtsLoading = false,
         supplierSessionVersion = 0,
@@ -2351,7 +2486,6 @@
         try {
           localStorage.setItem("chokAvarias", JSON.stringify(records));
           localStorage.setItem("chokUnits", JSON.stringify(units));
-          localStorage.setItem("chokProducts", JSON.stringify(products));
           localStorage.setItem("chokOrders", JSON.stringify(orders));
           localStorage.setItem("chokStoreLosses", JSON.stringify(storeLosses));
           return true;
@@ -2746,7 +2880,7 @@
           JSON.stringify({
             records,
             units,
-            products,
+            products: productsLoaded ? products : load("chokProducts", []),
             orders,
             types,
             cfg,
@@ -2775,11 +2909,18 @@
               throw 0;
             if (
               !confirm(
-                "Substituir os dados locais e importar as pendências deste backup? Pendências compartilhadas existentes no Supabase não serão apagadas.",
+                "Substituir os dados locais e mesclar os produtos e pendências deste backup no Supabase? Produtos e pendências já existentes no Supabase não serão apagados.",
               )
             )
               return;
-            ({ records, units, products, orders } = d);
+            if (d.products.length && !productsLoaded) {
+              toast(
+                "Entre com uma conta autorizada na seção Controle de fornecedores antes de importar produtos do backup.",
+              );
+              return;
+            }
+            if (d.products.length) await importProductsToSupabase(d.products);
+            ({ records, units, orders } = d);
             if (
               d.supplierDebts !== undefined ||
               d.localSupplierDebts !== undefined
@@ -2896,14 +3037,35 @@
             )
             .join("");
         $("order").value = oldOrder;
+        $("productListCount").textContent =
+          `${products.length} produto${products.length === 1 ? "" : "s"}`;
         $("productList").innerHTML = products.length
           ? products
               .map(
-                (p, i) =>
-                  `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><br>${esc(p.code || "Sem código")} · ${money(p.cost)} custo · ${money(p.price)} venda <button class="edit" onclick="removeProduct(${i})">Excluir</button></div>`,
+                (product) =>
+                  `<article class="product-row">
+                    <div class="product-main">
+                      <div class="product-row-heading">
+                        <h4>${esc(product.name)}</h4>
+                        <span class="product-code">${esc(product.code || "Sem código")}</span>
+                      </div>
+                      <div class="product-meta">
+                        <span>Fornecedor: ${esc(product.supplier || "—")}</span>
+                        <span>Custo: ${money(product.cost)}</span>
+                        <span>Venda: ${money(product.price)}</span>
+                      </div>
+                    </div>
+                    <div class="product-actions">
+                      <button class="edit product-delete" onclick="removeProduct('${product.id}')">Excluir</button>
+                    </div>
+                  </article>`,
               )
               .join("")
-          : "Nenhum produto cadastrado.";
+          : `<p class="product-empty">${
+              productsLoaded
+                ? "Nenhum produto cadastrado. Use o formulário acima para adicionar o primeiro."
+                : "Entre com uma conta autorizada para carregar o catálogo compartilhado."
+            }</p>`;
         $("storeList").innerHTML = units
           .map(
             (u, i) =>
@@ -2919,8 +3081,155 @@
               .join("")
           : "Nenhum pedido cadastrado.";
       }
-      function saveProduct(e) {
+      function productPayload(product) {
+        const name = String(product?.name || "").trim(),
+          code = String(product?.code || "").trim(),
+          supplier = String(product?.supplier || "").trim(),
+          cost = Number(product?.cost || 0),
+          price = Number(product?.price || 0);
+        if (!name || !Number.isFinite(cost) || cost < 0 || !Number.isFinite(price) || price < 0)
+          throw new Error("Informe nome e valores válidos para o produto.");
+        return { code, name, supplier, cost, price };
+      }
+      function sameProduct(a, b) {
+        return (
+          (b.id && a.id === b.id) ||
+          (b.code && a.code === b.code) ||
+          a.name.toLowerCase() === b.name.toLowerCase()
+        );
+      }
+      function showProductDataStatus(message, isError = false) {
+        const status = $("productDataStatus");
+        status.hidden = !message;
+        status.classList.toggle("supabase-error", isError);
+        $("productDataStatusText").textContent = message;
+        $("productRetryButton").hidden =
+          !supplierAuthUser || !productsAuthorized;
+        $("productSubmit").disabled = !productsLoaded;
+      }
+      function mapProduct(row) {
+        return {
+          id: row.id,
+          code: row.code || "",
+          name: row.name,
+          supplier: row.supplier || "",
+          cost: Number(row.cost),
+          price: Number(row.price),
+        };
+      }
+      async function loadSupabaseProducts() {
+        showProductDataStatus("Carregando produtos compartilhados…");
+        const { data, error } = await supabaseClient
+          .from(PRODUCTS_TABLE)
+          .select("id, code, name, supplier, cost, price")
+          .order("name", { ascending: true });
+        if (error) throw error;
+        products = (data || []).map(mapProduct);
+        productsLoaded = true;
+        refreshMasters();
+        renderSupplierDebts();
+        showProductDataStatus("");
+      }
+      async function saveSupabaseProduct(product) {
+        const payload = productPayload(product),
+          existing = products.find(
+            (entry) =>
+              (product.id && entry.id === product.id) ||
+              sameProduct(entry, payload),
+          ),
+          query = supabaseClient.from(PRODUCTS_TABLE),
+          result = existing
+            ? await query
+                .update(payload)
+                .eq("id", existing.id)
+                .select("id, code, name, supplier, cost, price")
+                .single()
+            : await query
+                .insert(payload)
+                .select("id, code, name, supplier, cost, price")
+                .single();
+        if (result.error) throw result.error;
+        return mapProduct(result.data);
+      }
+      async function importProductsToSupabase(rows) {
+        if (!productsLoaded || !supplierAuthUser)
+          throw new Error("Entre com uma conta autorizada antes de importar produtos.");
+        for (const row of rows) {
+          const payload = productPayload(row),
+            saved = await saveSupabaseProduct(payload),
+            index = products.findIndex(
+              (entry) =>
+                (row.id && entry.id === row.id) ||
+                sameProduct(entry, payload),
+            );
+          if (index >= 0) products[index] = saved;
+          else products.push(saved);
+        }
+        await loadSupabaseProducts();
+      }
+      async function migrateLocalProducts() {
+        let raw;
+        try {
+          raw = localStorage.getItem("chokProducts");
+        } catch (error) {
+          throw new Error(`Não foi possível ler produtos antigos deste navegador: ${error.message || error}`);
+        }
+        if (!raw) return;
+        let rows;
+        try {
+          rows = JSON.parse(raw);
+        } catch {
+          throw new Error("O cadastro local antigo de produtos está inválido e foi preservado.");
+        }
+        if (!Array.isArray(rows))
+          throw new Error("O cadastro local antigo de produtos está inválido e foi preservado.");
+        showProductDataStatus("Importando produtos antigos para o Supabase…");
+        await importProductsToSupabase(rows);
+        localStorage.removeItem("chokProducts");
+      }
+      async function subscribeProductChanges() {
+        if (productRealtimeChannel)
+          await supabaseClient.removeChannel(productRealtimeChannel);
+        productRealtimeChannel = supabaseClient
+          .channel(`products:${supplierAuthUser.id}`)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: PRODUCTS_TABLE },
+            () =>
+              loadSupabaseProducts().catch((error) =>
+                showProductDataStatus(
+                  `Falha ao atualizar produtos em tempo real: ${error.message || error}`,
+                  true,
+                ),
+              ),
+          )
+          .subscribe((status) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT")
+              showProductDataStatus(
+                "Não foi possível ativar a atualização de produtos em tempo real. Atualize a página para buscar alterações.",
+                true,
+              );
+          });
+      }
+      async function retryProductSync() {
+        if (!supplierAuthUser || !productsAuthorized)
+          return toast("Entre com uma conta autorizada para sincronizar produtos.");
+        try {
+          if (!productsLoaded) await loadSupabaseProducts();
+          await migrateLocalProducts();
+          await loadSupabaseProducts();
+          await subscribeProductChanges();
+        } catch (error) {
+          showProductDataStatus(
+            `Não foi possível sincronizar produtos: ${error.message || error}`,
+            true,
+          );
+        }
+      }
+      async function saveProduct(e) {
         e.preventDefault();
+        if (!productsLoaded || !supplierAuthUser)
+          return toast("Entre com uma conta autorizada antes de cadastrar produtos.");
         let p = {
           code: $("pCode").value.trim(),
           name: $("pName").value.trim(),
@@ -2928,27 +3237,48 @@
           cost: +$("pCost").value || 0,
           price: +$("pPrice").value || 0,
         };
-        let i = products.findIndex(
-          (x) =>
-            (p.code && x.code === p.code) ||
-            x.name.toLowerCase() === p.name.toLowerCase(),
-        );
-        if (i >= 0) products[i] = p;
-        else products.push(p);
-        persist();
-        $("productForm").reset();
-        refreshMasters();
-        toast("Produto cadastrado/atualizado.");
+        const button = $("productSubmit");
+        button.disabled = true;
+        try {
+          const saved = await saveSupabaseProduct(p),
+            index = products.findIndex((entry) => sameProduct(entry, p));
+          if (index >= 0) products[index] = saved;
+          else products.push(saved);
+          await loadSupabaseProducts();
+          $("productForm").reset();
+          toast("Produto cadastrado/atualizado no Supabase.");
+        } catch (error) {
+          toast(`Falha ao salvar produto no Supabase: ${error.message || error}`);
+        } finally {
+          button.disabled = !productsLoaded;
+        }
       }
-      function removeProduct(i) {
+      async function removeProduct(id) {
+        if (!productsLoaded || !supplierAuthUser)
+          return toast("Entre no Supabase antes de excluir produtos.");
+        const product = products.find((entry) => entry.id === id);
+        if (!product) return toast("O produto selecionado não foi encontrado.");
         if (
           confirm(
-            "Excluir este produto do cadastro? Os registros de avarias existentes serão mantidos.",
+            `Excluir "${product.name}" do cadastro compartilhado? Os registros de avarias existentes serão mantidos.`,
           )
         ) {
-          products.splice(i, 1);
-          persist();
-          refreshMasters();
+          try {
+            const { data, error } = await supabaseClient
+              .from(PRODUCTS_TABLE)
+              .delete()
+              .eq("id", id)
+              .select("id");
+            if (error) throw error;
+            if (!data?.length)
+              return toast("O produto não foi encontrado no Supabase.");
+            products = products.filter((entry) => entry.id !== id);
+            refreshMasters();
+            renderSupplierDebts();
+            toast("Produto excluído do Supabase.");
+          } catch (error) {
+            toast(`Falha ao excluir produto: ${error.message || error}`);
+          }
         }
       }
       function saveStore(e) {
@@ -3303,10 +3633,23 @@
         supplierAuthUser = user;
         supplierDebtsLoaded = false;
         supplierDebts = [];
+        productsLoaded = false;
+        productsAuthorized = false;
+        products = [];
+        refreshMasters();
+        showProductDataStatus(
+          user
+            ? "Verificando acesso ao catálogo compartilhado…"
+            : 'Para acessar o catálogo compartilhado, entre pela seção "Controle de fornecedores".',
+        );
         renderSupplierDebts();
         if (supplierRealtimeChannel) {
           await supabaseClient.removeChannel(supplierRealtimeChannel);
           supplierRealtimeChannel = null;
+        }
+        if (productRealtimeChannel) {
+          await supabaseClient.removeChannel(productRealtimeChannel);
+          productRealtimeChannel = null;
         }
         if (!user) {
           supplierDebtsLoading = false;
@@ -3330,11 +3673,31 @@
             .maybeSingle();
           if (authorizationError) throw authorizationError;
           if (!authorization) {
+            showProductDataStatus(
+              "Esta conta não está autorizada a acessar o catálogo compartilhado. Peça autorização ao administrador.",
+              true,
+            );
             showSupplierDataStatus(
               "Esta conta ainda não está autorizada para acessar os dados. Peça ao administrador para autorizá-la no Supabase e tente novamente.",
               true,
             );
             return;
+          }
+          productsAuthorized = true;
+          try {
+            await loadSupabaseProducts();
+            if (version !== supplierSessionVersion) return;
+            await migrateLocalProducts();
+            if (version !== supplierSessionVersion) return;
+            await loadSupabaseProducts();
+            if (version !== supplierSessionVersion) return;
+            await subscribeProductChanges();
+          } catch (error) {
+            if (version !== supplierSessionVersion) return;
+            showProductDataStatus(
+              `Não foi possível carregar/sincronizar produtos: ${error.message || error}`,
+              true,
+            );
           }
           await migrateLocalSupplierDebts(user);
           if (version !== supplierSessionVersion) return;
@@ -3346,6 +3709,11 @@
           await subscribeSupplierDebtChanges();
         } catch (error) {
           if (version !== supplierSessionVersion) return;
+          if (!productsAuthorized)
+            showProductDataStatus(
+              `Não foi possível verificar o acesso aos produtos: ${error.message || error}`,
+              true,
+            );
           showSupplierDataStatus(
             `Não foi possível carregar o Controle de Fornecedores: ${error.message || error}`,
             true,
@@ -3812,8 +4180,10 @@
         $("pageTitle").textContent = TITLES[p];
         $("pageDescription").textContent =
           p === "fornecedores"
-          ? "Cadastre valores devidos, fornecedores e a descrição de cada pendência."
-          : "Acompanhe ocorrências, identifique perdas e compare o desempenho das unidades.";
+            ? "Cadastre valores devidos, fornecedores e a descrição de cada pendência."
+            : p === "produtos"
+              ? "Gerencie o catálogo compartilhado de produtos, códigos e valores."
+              : "Acompanhe ocorrências, identifique perdas e compare o desempenho das unidades.";
         document.querySelector(".content>.filters").hidden = ![
           "inicio",
           "registros",
@@ -3849,6 +4219,9 @@
       applyCfg();
       populate();
       render();
+      showProductDataStatus(
+        'Para acessar o catálogo compartilhado, entre pela seção "Controle de fornecedores".',
+      );
       route();
 
       let users = load("chokUsers", {});
