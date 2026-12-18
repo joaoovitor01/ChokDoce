@@ -205,6 +205,24 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         margin-bottom: 17px;
       }
+      .unit-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .unit-summary-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .unit-summary-value {
+        margin: 10px 0 2px;
+        font-size: 22px;
+        font-weight: 750;
+      }
+      .unit-summary-card .sub {
+        margin: 0 0 13px;
+      }
       .card {
         background: #fff;
         border: 1px solid var(--line);
@@ -525,6 +543,9 @@
         .charts .card:first-child {
           grid-column: span 2;
         }
+        .unit-summary-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
       @media (max-width: 720px) {
         .app {
@@ -563,6 +584,9 @@
         }
         .kpis {
           grid-template-columns: 1fr 1fr;
+        }
+        .unit-summary-grid {
+          grid-template-columns: 1fr;
         }
         .charts {
           grid-template-columns: 1fr;
@@ -603,6 +627,12 @@
       .page[hidden],
       .filters[hidden] {
         display: none;
+      }
+      .app[hidden],
+      #login[hidden],
+      [data-roles][hidden],
+      [data-write-roles][hidden] {
+        display: none !important;
       }
       #stage {
         position: relative;
@@ -1320,6 +1350,49 @@
         font-size: 18px;
         line-height: 1;
       }
+      #login .login-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        padding: 6px 8px;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: var(--login-blue);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #login .password-field input {
+        padding-right: 72px;
+      }
+      #login .login-reset {
+        justify-self: center;
+        border: 0;
+        background: transparent;
+        color: var(--login-blue);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #login .login-reset:disabled,
+      #login .login-password-toggle:disabled {
+        cursor: wait;
+        opacity: 0.6;
+      }
+      .user-role {
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: #e7f2ff;
+        color: #1c5e95;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      #appDataStatus {
+        margin-bottom: 16px;
+        border-color: #e8c66c;
+        background: var(--card);
+      }
       #login .login-showcase {
         position: relative;
         display: flex;
@@ -1485,7 +1558,7 @@
       <div class="login-shell">
         <header class="login-heading">
           <p>Chok Doce · Grupo Arantes</p>
-          <h1>Painel de administrador</h1>
+          <h1>Painel de gestão</h1>
         </header>
         <div class="login-layout">
           <section class="login-form-panel" aria-labelledby="lTitle">
@@ -1494,9 +1567,9 @@
             <p class="login-intro">
               Acesse sua conta para continuar no painel.
             </p>
-            <form onsubmit="enter(event)">
+            <form id="loginForm" onsubmit="enter(event)">
               <div class="field login-field">
-                <label for="lUser">Usuário</label>
+                <label for="lUser">E-mail</label>
                 <div class="login-input-wrap">
                   <span class="login-field-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
@@ -1506,13 +1579,14 @@
                   </span>
                   <input
                     id="lUser"
+                    type="email"
                     required
-                    autocomplete="username"
-                    placeholder="Digite seu usuário"
+                    autocomplete="email"
+                    placeholder="seuemail@empresa.com"
                   />
                 </div>
               </div>
-              <div class="field login-field">
+              <div class="field login-field password-field">
                 <label for="lPass">Senha</label>
                 <div class="login-input-wrap">
                   <span class="login-field-icon" aria-hidden="true">
@@ -1525,15 +1599,33 @@
                     id="lPass"
                     type="password"
                     required
-                    minlength="4"
+                    minlength="8"
                     autocomplete="current-password"
                     placeholder="Digite sua senha"
                   />
+                  <button
+                    class="login-password-toggle"
+                    id="loginPasswordToggle"
+                    type="button"
+                    aria-label="Mostrar senha"
+                    aria-pressed="false"
+                    onclick="toggleLoginPassword()"
+                  >
+                    Mostrar
+                  </button>
                 </div>
               </div>
               <p id="lMsg" role="alert" aria-live="polite"></p>
-              <button class="btn primary login-submit" type="submit">
+              <button class="btn primary login-submit" id="loginSubmit" type="submit">
                 Entrar <span aria-hidden="true">→</span>
+              </button>
+              <button
+                class="login-reset"
+                id="loginReset"
+                type="button"
+                onclick="sendPasswordReset()"
+              >
+                Esqueci minha senha
               </button>
             </form>
           </section>
@@ -1554,7 +1646,7 @@
         </div>
       </div>
     </div>
-    <div class="app">
+    <div class="app" id="appShell" hidden>
       <aside class="sidebar">
         <div class="brand">
           <div class="logos">
@@ -1572,7 +1664,7 @@
         </div>
         <div class="navlabel">Análise</div>
         <nav class="nav">
-          <a href="#inicio" data-go="inicio"
+          <a href="#inicio" data-go="inicio" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1586,7 +1678,7 @@
               <path d="M3 11l9-8 9 8M5 10v10h14V10" />
             </svg>
             Visão geral</a
-          ><a href="#registros" data-go="registros"
+          ><a href="#registros" data-go="registros" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1600,7 +1692,7 @@
               <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
             </svg>
             Registros de avarias</a
-          ><a href="#relatorios" data-go="relatorios"
+          ><a href="#perdas" data-go="perdas" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1614,7 +1706,21 @@
               <path d="M4 20V10M12 20V4M20 20v-7" />
             </svg>
             Perdas por loja</a
-          ><a href="#fornecedores" data-go="fornecedores"
+          ><a href="#estoque" data-go="estoque" data-roles="atendente,gerente,administrador"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4" />
+            </svg>
+            Estoque</a
+          ><a href="#fornecedores" data-go="fornecedores" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1633,7 +1739,7 @@
         </nav>
         <div class="navlabel">Cadastros</div>
         <nav class="nav">
-          <a href="#produtos" data-go="produtos"
+          <a href="#produtos" data-go="produtos" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1647,7 +1753,7 @@
               <path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />
             </svg>
             Produtos</a
-          ><a href="#unidades" data-go="unidades"
+          ><a href="#unidades" data-go="unidades" data-roles="administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1661,7 +1767,7 @@
               <path d="M3 9l2-5h14l2 5zM5 9v11h14V9M10 20v-6h4v6" />
             </svg>
             Lojas e CD</a
-          ><a href="#pedidos" data-go="pedidos"
+          ><a href="#pedidos" data-go="pedidos" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1675,7 +1781,7 @@
               <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />
             </svg>
             Pedidos</a
-          ><a href="#tipos" data-go="tipos"
+          ><a href="#tipos" data-go="tipos" data-roles="atendente,gerente,administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1689,7 +1795,7 @@
               <path d="M3 12V3h9l9 9-9 9zM8 8h.01" />
             </svg>
             Tipos de avaria</a
-          ><a href="#config" data-go="config"
+          ><a href="#config" data-go="config" data-roles="administrador"
             ><svg
               class="ico"
               viewBox="0 0 24 24"
@@ -1703,6 +1809,20 @@
               <path d="M4 7h16M4 17h16M9 4v6M15 14v6" />
             </svg>
             Configurações</a
+          ><a href="#auditoria" data-go="auditoria" data-roles="administrador"
+            ><svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4" />
+            </svg>
+            Auditoria do sistema</a
           >
         </nav>
         <div class="sidefoot">Chok Doce · Grupo Arantes</div>
@@ -1722,19 +1842,26 @@
             <img id="topLogoGrupo" alt="Grupo Arantes" />
           </a>
           <div class="user">
-            <button class="btn" id="themeBtn" onclick="toggleTheme()"></button
+            <button class="btn" id="themeBtn" data-write-roles="administrador" onclick="toggleTheme()"></button
             ><button class="btn" onclick="fs(document.documentElement)">
               ⛶ Tela cheia
             </button>
             <details id="menu">
               <summary class="btn">
-                <span class="avatar" id="uIni"></span><span id="uName"></span> ▾
+                <span class="avatar" id="uIni"></span><span id="uName"></span>
+                <span id="uRole" class="user-role"></span> ▾
               </summary>
               <button class="btn" onclick="logout()">Sair</button>
             </details>
           </div>
         </header>
         <div class="content">
+          <div class="card" id="appDataStatus" role="status" hidden>
+            <p id="appDataStatusText"></p>
+            <button class="btn primary" type="button" onclick="retryAppData()">
+              Tentar carregar novamente
+            </button>
+          </div>
           <div class="heading">
             <div>
               <h1 id="pageTitle">Visão geral</h1>
@@ -1746,15 +1873,16 @@
             <div class="actions">
               <button
                 class="btn"
+                data-write-roles="gerente,administrador"
                 onclick="document.getElementById('fileImport').click()"
               >
                 ↑ Importar CSV</button
               ><button class="btn" onclick="exportCSV()">
                 ↓ Exportar dados</button
-              ><button class="btn primary" onclick="openModal()">
+              ><button class="btn primary" data-write-roles="gerente,administrador" onclick="openModal()">
                 ＋ Nova ocorrência</button
-              ><button class="btn" onclick="backup()">Backup completo</button
-              ><button class="btn" onclick="$('fileRestore').click()">
+              ><button class="btn" data-write-roles="administrador" onclick="backup()">Backup completo</button
+              ><button class="btn" data-write-roles="administrador" onclick="$('fileRestore').click()">
                 Restaurar backup</button
               ><input
                 id="fileRestore"
@@ -1803,6 +1931,36 @@
                 Calculado pelo custo unitário informado
               </div>
             </div>
+            <div class="card">
+              <div class="kpi-top">
+                Movimentações de estoque <span class="kpi-icon">↕</span>
+              </div>
+              <div class="kpi-value" id="kMovements">0</div>
+              <div class="kpi-note">Registros no Supabase</div>
+            </div>
+            <div class="card">
+              <div class="kpi-top">
+                Saldo total de estoque <span class="kpi-icon">▦</span>
+              </div>
+              <div class="kpi-value" id="kStock">0</div>
+              <div class="kpi-note">Soma dos saldos atuais por unidade</div>
+            </div>
+            <div class="card">
+              <div class="kpi-top">
+                Unidade com maior perda <span class="kpi-icon">↗</span>
+              </div>
+              <div class="kpi-value" id="kTopLossUnit">—</div>
+              <div class="kpi-note">No período e filtros selecionados</div>
+            </div>
+          </section>
+          <section class="page" data-page="inicio">
+            <div class="tablehead">
+              <div>
+                <h3>Perdas por unidade</h3>
+                <div class="sub">Valores e ocorrências calculados a partir dos registros do Supabase.</div>
+              </div>
+            </div>
+            <div id="unitSummaryCards" class="unit-summary-grid"></div>
           </section>
           <section class="grid charts page" data-page="inicio">
             <div class="card">
@@ -1902,7 +2060,7 @@
                   Tentar novamente
                 </button>
               </div>
-              <form id="productForm" onsubmit="saveProduct(event)">
+              <form id="productForm" data-write-roles="gerente,administrador" onsubmit="saveProduct(event)">
                 <div class="formgrid">
                   <div class="field span2">
                     <label for="pName">Descrição *</label>
@@ -1965,7 +2123,7 @@
               <div class="sub">
                 Cadastre as lojas e o centro de distribuição.
               </div>
-              <form id="storeForm" onsubmit="saveStore(event)">
+              <form id="storeForm" data-write-roles="administrador" onsubmit="saveStore(event)">
                 <div class="field">
                   <label>Nome da unidade *</label
                   ><input id="storeName" required placeholder="Ex.: Loja 6" />
@@ -1987,7 +2145,7 @@
               <div class="sub">
                 Registre pedidos para relacionar às ocorrências.
               </div>
-              <form id="orderForm" onsubmit="saveOrder(event)">
+              <form id="orderForm" data-write-roles="administrador" onsubmit="saveOrder(event)">
                 <div class="field">
                   <label>Número do pedido *</label
                   ><input id="oNumber" required placeholder="Ex.: 4500123" />
@@ -2018,10 +2176,53 @@
               <div id="orderList" class="sub" style="margin-top: 12px"></div>
             </div>
           </section>
+          <section class="page" data-page="estoque">
+            <div class="card">
+              <h3>Registrar movimentação</h3>
+              <p class="sub">
+                Cada entrada, saída ou ajuste fica registrado no histórico.
+              </p>
+              <form class="formgrid" data-write-roles="atendente,gerente,administrador" onsubmit="saveStockMovement(event)">
+                <div class="field">
+                  <label for="stockUnit">Unidade</label>
+                  <select id="stockUnit" required></select>
+                </div>
+                <div class="field">
+                  <label for="stockProduct">Produto</label>
+                  <select id="stockProduct" required></select>
+                </div>
+                <div class="field">
+                  <label for="stockType">Movimentação</label>
+                  <select id="stockType" required>
+                    <option value="saida">Saída</option>
+                    <option value="entrada">Entrada</option>
+                    <option value="ajuste">Ajuste positivo</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="stockQty">Quantidade</label>
+                  <input id="stockQty" type="number" min="0.001" step="0.001" required />
+                </div>
+                <div class="field span2">
+                  <label for="stockDescription">Descrição</label>
+                  <input id="stockDescription" maxlength="500" placeholder="Motivo da movimentação" />
+                </div>
+                <button class="btn primary" type="submit">Registrar movimentação</button>
+              </form>
+            </div>
+            <div class="card tablecard" style="margin-top: 16px">
+              <h3>Estoque atual</h3>
+              <div id="stockList" class="tablewrap"></div>
+            </div>
+            <div class="card tablecard" style="margin-top: 16px">
+              <h3>Movimentações recentes</h3>
+              <div id="stockMovementList" class="tablewrap"></div>
+            </div>
+          </section>
           <section class="page" data-page="tipos">
             <div class="card">
               <h3>Tipos de avaria</h3>
-              <form class="filters" onsubmit="addType(event)">
+              <form class="filters" data-write-roles="administrador" onsubmit="addType(event)">
                 <input id="typeName" required placeholder="Novo tipo" /><button
                   class="btn primary"
                 >
@@ -2035,17 +2236,40 @@
             <div class="card" style="margin-bottom: 16px">
               <h3>Usuários</h3>
               <p class="sub">
-                Crie um acesso novo, ou repita um nome para trocar a senha.
+                Cadastre acessos e ajuste perfis. Novos usuários recebem uma
+                senha temporária e devem trocá-la no primeiro acesso.
               </p>
-              <form class="filters" onsubmit="addUser(event)">
-                <input id="nUser" required placeholder="Usuário" /><input
+              <form class="formgrid" onsubmit="createManagedUser(event)">
+                <div class="field">
+                  <label for="nName">Nome completo</label>
+                  <input id="nName" required maxlength="120" placeholder="Nome" />
+                </div>
+                <div class="field">
+                  <label for="nUser">E-mail</label>
+                  <input id="nUser" type="email" required placeholder="nome@empresa.com" />
+                </div>
+                <div class="field">
+                  <label for="nPass">Senha temporária</label>
+                  <input
                   id="nPass"
                   type="password"
                   required
-                  minlength="4"
-                  placeholder="Senha"
-                /><button class="btn primary">Salvar usuário</button>
+                  minlength="8"
+                  autocomplete="new-password"
+                  placeholder="Mínimo de 8 caracteres"
+                  />
+                </div>
+                <div class="field">
+                  <label for="nRole">Perfil</label>
+                  <select id="nRole" required>
+                  <option value="atendente">Atendente</option>
+                  <option value="gerente">Gerente</option>
+                  <option value="administrador">Administrador</option>
+                  </select>
+                </div>
+                <button class="btn primary" type="submit">Criar usuário</button>
               </form>
+              <div id="managedUserList" class="sub" style="margin-top: 16px"></div>
             </div>
             <div class="card">
               <h3>Configurações</h3>
@@ -2080,6 +2304,59 @@
               </form>
             </div>
           </section>
+          <section class="page" data-page="auditoria">
+            <section class="grid kpis">
+              <div class="card">
+                <div class="kpi-top">Usuários ativos</div>
+                <div class="kpi-value" id="auditActiveUsers">0</div>
+              </div>
+              <div class="card">
+                <div class="kpi-top">Acessos registrados</div>
+                <div class="kpi-value" id="auditAccessCount">0</div>
+              </div>
+              <div class="card">
+                <div class="kpi-top">Movimentações de estoque</div>
+                <div class="kpi-value" id="auditMovementCount">0</div>
+              </div>
+              <div class="card">
+                <div class="kpi-top">Ativos sem atividade</div>
+                <div class="kpi-value" id="auditNoActivityCount">0</div>
+              </div>
+            </section>
+            <div class="card" style="margin-bottom: 16px">
+              <h3>Filtros de auditoria</h3>
+              <div class="filters">
+                <select id="auditFilterUser" aria-label="Filtrar por usuário" onchange="renderAudit()">
+                  <option value="">Todos os usuários</option>
+                </select>
+                <select id="auditFilterModule" aria-label="Filtrar por módulo" onchange="renderAudit()">
+                  <option value="">Todos os módulos</option>
+                </select>
+                <select id="auditFilterAction" aria-label="Filtrar por ação" onchange="renderAudit()">
+                  <option value="">Todas as ações</option>
+                </select>
+                <input id="auditFilterStart" type="date" aria-label="Data inicial" onchange="renderAudit()" />
+                <input id="auditFilterEnd" type="date" aria-label="Data final" onchange="renderAudit()" />
+                <button class="btn" type="button" onclick="clearAuditFilters()">Limpar filtros</button>
+              </div>
+            </div>
+            <div class="card tablecard" style="margin-bottom: 16px">
+              <h3>Operações por usuário</h3>
+              <div id="auditUserActivity" class="tablewrap"></div>
+              <h3 style="margin-top: 16px">Usuários ativos sem operação registrada</h3>
+              <div id="auditNoActivityList" class="tablewrap"></div>
+            </div>
+            <div class="card tablecard">
+              <h3>Histórico de atividades</h3>
+              <p class="sub">Ações administrativas e alterações auditadas no sistema.</p>
+              <div id="auditLogList" class="tablewrap"></div>
+            </div>
+            <div class="card tablecard" style="margin-top: 16px">
+              <h3>Sessões de usuários</h3>
+              <p class="sub">Sessões sem horário de saída podem corresponder a abas fechadas ou conexões interrompidas.</p>
+              <div id="auditSessionList" class="tablewrap"></div>
+            </div>
+          </section>
           <section class="page" data-page="relatorios">
             <div class="card" id="stage">
               <img
@@ -2106,78 +2383,25 @@
                 </div>
                 <h2 id="sName"></h2>
                 <div id="sLoss"></div>
-                <label class="loss-editor-label" for="stageLossInput">
-                  Editar perda desta unidade (R$)
-                </label>
-                <div class="loss-editor">
-                  <span aria-hidden="true">R$</span>
-                  <input
-                    id="stageLossInput"
-                    type="number"
-                    min="0"
-                    max="100000"
-                    step="0.01"
-                    value="0"
-                    inputmode="decimal"
-                    aria-describedby="stageLossScale stageLossError"
-                    oninput="editStageLoss()"
-                    onblur="normalizeStageLoss()"
-                  />
-                </div>
-                <p class="loss-scale-hint" id="stageLossScale">
-                  De R$ 0 a R$ 100.000 por unidade
-                </p>
-                <p id="stageLossError" role="alert" hidden></p>
                 <p id="sInfo" class="sub"></p>
                 <div class="bars" id="sTop"></div>
               </div>
             </div>
             <div class="card" style="margin-top: 16px">
-              <h3>Perdas informadas por unidade</h3>
+              <h3>Perdas calculadas por unidade</h3>
               <div class="bars" id="lossBars"></div>
               <p class="loss-filter-note">
-                Use o filtro de unidade para navegar por uma loja específica.
-                Período, tipo e fornecedor filtram as ocorrências, não os totais
-                manuais desta aba.
+                Os totais são calculados pela soma de quantidade × valor unitário
+                das ocorrências e respeitam os filtros ativos.
               </p>
+            </div>
+            <div class="card tablecard" style="margin-top: 16px">
+              <h3 id="unitLossDetailTitle">Ocorrências por unidade</h3>
+              <p class="sub">Produtos, quantidades, motivos, descrições, responsáveis e datas.</p>
+              <div id="unitLossDetails" class="tablewrap"></div>
             </div>
           </section>
           <section class="page" data-page="fornecedores">
-            <div class="card supplier-auth-card" id="supplierAuthPanel">
-              <h3>Acessar dados compartilhados</h3>
-              <p>
-                Entre com uma conta autorizada do Supabase. O cadastro de
-                usuários é controlado pelo administrador do projeto.
-              </p>
-              <form id="supplierAuthForm" onsubmit="signInSupplierAuth(event)">
-                <div class="formgrid">
-                  <div class="field">
-                    <label for="supplierAuthEmailInput">E-mail</label>
-                    <input
-                      id="supplierAuthEmailInput"
-                      type="email"
-                      autocomplete="username"
-                      required
-                    />
-                  </div>
-                  <div class="field">
-                    <label for="supplierAuthPassword">Senha</label>
-                    <input
-                      id="supplierAuthPassword"
-                      type="password"
-                      autocomplete="current-password"
-                      required
-                    />
-                  </div>
-                </div>
-                <div class="modalactions">
-                  <button class="btn primary" id="supplierAuthSubmit" type="submit">
-                    Entrar
-                  </button>
-                </div>
-              </form>
-              <p id="supplierAuthError" class="supabase-error" role="alert" hidden></p>
-            </div>
             <div class="card supplier-data-status" id="supplierDataStatus" hidden>
               <p id="supplierDataStatusText" role="status"></p>
               <div class="actions">
@@ -2188,14 +2412,6 @@
                   hidden
                 >
                   Tentar novamente
-                </button>
-                <button
-                  class="btn"
-                  id="supplierDataSignOut"
-                  onclick="signOutSupplierAuth()"
-                  hidden
-                >
-                  Sair do Supabase
                 </button>
               </div>
             </div>
@@ -2215,13 +2431,6 @@
                   <h3>Controle de valores devidos</h3>
                   <div class="supplier-debt-account">
                     <span id="supplierAuthEmail" class="sub"></span>
-                    <button
-                      class="btn"
-                      type="button"
-                      onclick="signOutSupplierAuth()"
-                    >
-                      Sair
-                    </button>
                   </div>
                 </div>
                 <p>
@@ -2232,7 +2441,7 @@
             </div>
             <div class="card supplier-debt-form-card">
               <h3 id="supplierDebtFormTitle">Cadastrar pendência</h3>
-              <form id="supplierDebtForm" onsubmit="saveSupplierDebt(event)">
+              <form id="supplierDebtForm" data-write-roles="administrador" onsubmit="saveSupplierDebt(event)">
                 <input type="hidden" id="supplierDebtId" />
                 <div class="formgrid">
                   <div class="field">
@@ -2298,8 +2507,10 @@
             </div>
           </section>
           <p class="note">
-            Produtos e pendências de fornecedores são compartilhados no Supabase.
-            Os demais dados ficam salvos neste navegador; faça backups periódicos.
+            Produtos, perdas, estoque, pedidos, unidades, fornecedores, usuários
+            e auditoria são carregados e salvos no Supabase. Dados antigos do
+            navegador só são importados após validação e permanecem preservados
+            como cópia local.
           </p>
         </div>
       </main>
@@ -2400,6 +2611,27 @@
         </form>
       </div>
     </div>
+    <div class="modalback" id="passwordChangeModal" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
+      <div class="modal">
+        <h2 id="passwordChangeTitle">Atualize sua senha</h2>
+        <p class="sub">Por segurança, defina uma senha pessoal com pelo menos 8 caracteres.</p>
+        <form onsubmit="changePassword(event)">
+          <div class="formgrid">
+            <div class="field">
+              <label for="newPassword">Nova senha</label>
+              <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required />
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirmar senha</label>
+              <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required />
+            </div>
+          </div>
+          <div class="modalactions">
+            <button class="btn primary" type="submit">Salvar nova senha</button>
+          </div>
+        </form>
+      </div>
+    </div>
     <div class="toast" id="toast"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -2410,27 +2642,24 @@
           return d;
         }
       };
-      let units = load("chokUnits", [
-          "Loja 1",
-          "Loja 2",
-          "Loja 3",
-          "Loja 4",
-          "Loja 5",
-          "Depósito (CD)",
-        ]),
+      let units = [],
         products = [],
-        orders = load("chokOrders", []),
+        orders = [],
         supplierDebts = [],
         legacySupplierDebts = load("chokSupplierDebts", []);
       const SUPABASE_URL = "https://edynsequupmpjihoyduu.supabase.co",
         SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7KGEhtQB1syEu8XzorDYYg_W81q_A8H",
         PRODUCTS_TABLE = "produtos",
         SUPPLIER_DEBTS_TABLE = "pendencias_fornecedores",
-        SUPPLIER_AUTH_TABLE = "usuarios_autorizados",
         SUPPLIER_DEBTS_MIGRATION_KEY = "chokSupplierDebtsSupabaseMigrationV1",
-        SUPPLIER_DEBTS_SOURCE_KEY = "chokSupplierDebtsSourceId";
+        SUPPLIER_DEBTS_SOURCE_KEY = "chokSupplierDebtsSourceId",
+        OPERATIONAL_MIGRATION_KEY = "chokOperationalSupabaseMigrationV1",
+        OPERATIONAL_SOURCE_KEY = "chokOperationalSourceId";
       let supabaseClient = null,
         supplierAuthUser = null,
+        activeProfile = null,
+        appSessionId = null,
+        handledAuthUserId = null,
         supplierAuthSubscription = null,
         supplierRealtimeChannel = null,
         productRealtimeChannel = null,
@@ -2440,12 +2669,7 @@
         supplierDebtsLoading = false,
         supplierSessionVersion = 0,
         supplierSessionUserId = null;
-      const types = [
-        "Vencimento",
-        "Amassados",
-        "Embalagem rasgada",
-        "Vazando/estourado",
-      ];
+      const types = [];
       const OLD = [
         "1|2026-12-02",
         "2|2026-12-04",
@@ -2456,10 +2680,17 @@
         "7|2026-12-11",
         "8|2026-12-12",
       ];
-      let records = load("chokAvarias", []).filter(
-        (r) => !OLD.includes(r.id + "|" + r.date),
-      );
-      let storeLosses = load("chokStoreLosses", {});
+      let records = [];
+      let storeLosses = {};
+      let storeIdByName = new Map(),
+        orderIdByNumber = new Map(),
+        managedUsers = [],
+        stockBalances = [],
+        stockMovements = [],
+        stockMovementsCount = 0,
+        auditLogs = [],
+        auditSessions = [],
+        appSettingsExists = false;
       if (
         !storeLosses ||
         typeof storeLosses !== "object" ||
@@ -2482,20 +2713,6 @@
           currency: "BRL",
         });
       const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
-      function persist() {
-        try {
-          localStorage.setItem("chokAvarias", JSON.stringify(records));
-          localStorage.setItem("chokUnits", JSON.stringify(units));
-          localStorage.setItem("chokOrders", JSON.stringify(orders));
-          localStorage.setItem("chokStoreLosses", JSON.stringify(storeLosses));
-          return true;
-        } catch (e) {
-          alert(
-            "Não foi possível salvar neste navegador. Faça um backup completo.",
-          );
-          return false;
-        }
-      }
       function populate() {
         records.forEach((x) => {
           if (!types.includes(x.type)) types.push(x.type);
@@ -2526,6 +2743,58 @@
             (!$("fEnd").value || r.date <= $("fEnd").value),
         );
       }
+      function filteredForUnits() {
+        return records.filter(
+          (r) =>
+            (!$("fType").value || r.type === $("fType").value) &&
+            (!$("fSupplier").value || r.supplier === $("fSupplier").value) &&
+            (!$("fStart").value || r.date >= $("fStart").value) &&
+            (!$("fEnd").value || r.date <= $("fEnd").value),
+        );
+      }
+      function openUnitDetails(unit) {
+        $("fUnit").value = unit;
+        at = Math.max(0, units.indexOf(unit));
+        location.hash = "#relatorios";
+        render();
+      }
+      function renderUnitSummary() {
+        const periodRecords = filteredForUnits();
+        $("unitSummaryCards").innerHTML = units
+          .map((unit) => {
+            const unitRecords = periodRecords.filter(
+                (record) => record.unit === unit,
+              ),
+              total = sum(
+                unitRecords,
+                (record) => record.qty * record.cost,
+              );
+            return `<article class="card unit-summary-card">
+              <div class="kpi-top">${esc(unit)} <span class="kpi-icon">⌂</span></div>
+              <div class="unit-summary-value">${money(total)}</div>
+              <p class="sub">${unitRecords.length} ocorrência(s) no período</p>
+              <button class="btn" type="button" onclick="openUnitDetails('${esc(unit)}')">Ver detalhes</button>
+            </article>`;
+          })
+          .join("");
+      }
+      function renderUnitDetails() {
+        const rows = filtered(),
+          title = $("fUnit").value
+            ? `Ocorrências — ${$("fUnit").value}`
+            : "Ocorrências por unidade";
+        $("unitLossDetailTitle").textContent = title;
+        $("unitLossDetails").innerHTML = rows.length
+          ? `<table><thead><tr><th>Data</th><th>Unidade</th><th>Produto</th><th>Qtd.</th><th>Motivo</th><th>Descrição</th><th>Responsável</th></tr></thead><tbody>${rows
+              .slice()
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .map(
+                (record) =>
+                  `<tr><td>${esc(br(record.date))}</td><td>${esc(record.unit)}</td><td>${esc(record.product)}</td><td>${record.qty.toLocaleString("pt-BR")}</td><td>${esc(record.type)}</td><td>${esc(record.notes || "—")}</td><td>${esc(record.responsible || "—")}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="sub">Nenhuma ocorrência encontrada para os filtros atuais.</p>';
+      }
       function render() {
         refreshMasters();
         typeRows();
@@ -2546,13 +2815,32 @@
         $("kUnits").textContent = new Set(a.map((r) => r.unit)).size;
         $("kQty").textContent = qty.toLocaleString("pt-BR");
         $("kLoss").textContent = money(loss);
+        $("kMovements").textContent =
+          Number(stockMovementsCount).toLocaleString("pt-BR");
+        $("kStock").textContent = sum(
+          stockBalances,
+          (balance) => Number(balance.quantidade) || 0,
+        ).toLocaleString("pt-BR");
+        const lossByUnit = units
+          .map((unit) => ({
+            unit,
+            total: sum(
+              a.filter((record) => record.unit === unit),
+              (record) => record.qty * record.cost,
+            ),
+          }))
+          .sort((first, second) => second.total - first.total);
+        $("kTopLossUnit").textContent =
+          lossByUnit[0]?.total > 0 ? lossByUnit[0].unit : "—";
+        renderUnitSummary();
+        renderUnitDetails();
         $("rowCount").textContent = `${a.length} registro(s)`;
         $("tbody").innerHTML = a
           .slice()
           .sort((x, y) => y.date.localeCompare(x.date))
           .map(
             (r) =>
-              `<tr><td>${r.date.split("-").reverse().join("/")}</td><td>${esc(r.unit)}</td><td><b>${esc(r.product)}</b><br><span style="color:#8792a3">${esc(r.code || "")}</span></td><td>${esc(r.supplier)}</td><td><span class="tag ${r.type === "Vencimento" ? "red" : r.type === "Amassados" ? "blue" : ""}">${esc(r.type)}</span></td><td>${r.qty}</td><td>${money(r.cost)}</td><td><b>${money((+r.cost || 0) * (+r.qty || 0))}</b></td><td><button class="edit" onclick="editRecord(${r.id})">Editar</button> · <button class="edit" style="color:#d45b62" onclick="deleteRecord(${r.id})">Excluir</button></td></tr>`,
+              `<tr><td>${r.date.split("-").reverse().join("/")}</td><td>${esc(r.unit)}</td><td><b>${esc(r.product)}</b><br><span style="color:#8792a3">${esc(r.code || "")}</span></td><td>${esc(r.supplier)}</td><td><span class="tag ${r.type === "Vencimento" ? "red" : r.type === "Amassados" ? "blue" : ""}">${esc(r.type)}</span></td><td>${r.qty}</td><td>${money(r.cost)}</td><td><b>${money((+r.cost || 0) * (+r.qty || 0))}</b></td><td>${["gerente", "administrador"].includes(activeProfile?.role) ? `<button class="edit" onclick="editRecord('${esc(r.id)}')">Editar</button>${activeProfile.role === "administrador" ? ` · <button class="edit" style="color:#d45b62" onclick="deleteRecord('${esc(r.id)}')">Excluir</button>` : ""}` : "Somente leitura"}</td></tr>`,
           )
           .join("");
         $("empty").style.display = a.length ? "none" : "block";
@@ -2633,6 +2921,8 @@
         );
       }
       function openModal() {
+        if (!["gerente", "administrador"].includes(activeProfile?.role))
+          return toast("Seu perfil pode apenas consultar ocorrências.");
         $("recordForm").reset();
         $("editId").value = "";
         $("date").value = iso(new Date());
@@ -2642,31 +2932,63 @@
       function closeModal() {
         $("modalback").classList.remove("open");
       }
-      function saveRecord(e) {
+      async function saveRecord(e) {
         e.preventDefault();
-        let id = $("editId").value;
-        let r = {
-          id: id ? +id : Date.now(),
-          date: $("date").value,
-          unit: $("unit").value,
-          code: $("code").value,
-          product: $("product").value,
-          supplier: $("supplier").value,
-          type: $("type").value,
-          qty: +$("qty").value,
-          cost: +$("cost").value || 0,
-          price: +$("price").value || 0,
-          order: $("order").value,
-          notes: $("notes").value,
+        if (!["gerente", "administrador"].includes(activeProfile?.role))
+          return toast("Somente gerentes e administradores podem registrar perdas.");
+        const id = $("editId").value,
+          unit = $("unit").value,
+          product = products.find(
+            (entry) =>
+              (entry.code && entry.code === $("code").value.trim()) ||
+              entry.name.toLowerCase() === $("product").value.trim().toLowerCase(),
+          ),
+          orderId = orderIdByNumber.get($("order").value) || null,
+          storeId = storeIdByName.get(unit);
+        if (!storeId)
+          return toast("A unidade selecionada não foi encontrada no Supabase.");
+        const payload = {
+          data_ocorrencia: $("date").value,
+          loja_id: storeId,
+          pedido_id: orderId,
+          produto_id: product?.id || null,
+          produto_nome: $("product").value.trim(),
+          codigo: $("code").value.trim(),
+          fornecedor: $("supplier").value.trim(),
+          motivo: $("type").value,
+          quantidade: Number($("qty").value),
+          valor_unitario: Number($("cost").value) || 0,
+          descricao: $("notes").value.trim(),
         };
-        if (id) records = records.map((x) => (x.id === +id ? r : x));
-        else records.push(r);
-        persist();
-        closeModal();
-        render();
-        toast("Ocorrência salva com sucesso.");
+        try {
+          let result;
+          if (id) {
+            result = await supabaseClient
+              .from("perdas")
+              .update(payload)
+              .eq("id", id)
+              .select("id")
+              .maybeSingle();
+          } else {
+            payload.responsavel_id = supplierAuthUser.id;
+            result = await supabaseClient
+              .from("perdas")
+              .insert(payload)
+              .select("id")
+              .single();
+          }
+          if (result.error) throw result.error;
+          if (!result.data) throw new Error("A ocorrência não foi encontrada.");
+          await loadOperationalData();
+          closeModal();
+          toast("Ocorrência salva no Supabase.");
+        } catch (error) {
+          toast(`Falha ao salvar ocorrência: ${error.message || error}`);
+        }
       }
       function editRecord(id) {
+        if (!["gerente", "administrador"].includes(activeProfile?.role))
+          return toast("Seu perfil permite apenas consultar ocorrências.");
         let r = records.find((x) => x.id === id);
         if (!r) return;
         openModal();
@@ -2687,12 +3009,30 @@
         ])
           $(k).value = r[k] ?? "";
       }
-      function deleteRecord(id) {
-        if (confirm("Excluir esta ocorrência?")) {
-          records = records.filter((x) => x.id !== id);
-          persist();
-          render();
-          toast("Registro excluído.");
+      async function deleteRecord(id) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem arquivar ocorrências.");
+        const reason = prompt("Motivo da exclusão (mínimo 5 caracteres):");
+        if (reason === null) return;
+        if (reason.trim().length < 5)
+          return toast("Informe um motivo com pelo menos 5 caracteres.");
+        try {
+          const { data, error } = await supabaseClient
+            .from("perdas")
+            .update({
+              deleted_at: new Date().toISOString(),
+              delete_reason: reason.trim(),
+            })
+            .eq("id", id)
+            .is("deleted_at", null)
+            .select("id")
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) throw new Error("A ocorrência não foi encontrada para excluir.");
+          await loadOperationalData();
+          toast("Ocorrência arquivada no Supabase.");
+        } catch (error) {
+          toast(`Falha ao excluir ocorrência: ${error.message || error}`);
         }
       }
       function clearFilters() {
@@ -2817,10 +3157,12 @@
       };
       const key = (r) => JSON.stringify(COLS.map((k) => String(r[k] ?? "")));
       function importCSV(e) {
+        if (!["gerente", "administrador"].includes(activeProfile?.role))
+          return toast("Somente gerentes e administradores podem importar ocorrências.");
         const file = e.target.files[0];
         if (!file) return;
         const fr = new FileReader();
-        fr.onload = () => {
+        fr.onload = async () => {
           let text;
           try {
             text = new TextDecoder("utf-8", { fatal: true }).decode(fr.result);
@@ -2832,55 +3174,89 @@
           let added = 0,
             dup = 0,
             bad = 0;
-          for (const row of rows) {
-            const o = Object.fromEntries(
-              head.map((h, i) => [h.trim(), (row[i] || "").trim()]),
-            );
-            o.date = toDate(o.date || "");
-            o.qty = num(o.qty);
-            o.cost = num(o.cost);
-            o.price = num(o.price);
-            o.order = o.order || "";
-            o.notes = o.notes || "";
-            o.code = o.code || "";
-            if (
-              !(
-                o.date &&
-                o.unit &&
-                o.product &&
-                o.supplier &&
-                o.type &&
-                o.qty > 0
-              )
-            ) {
-              bad++;
-              continue;
+          try {
+            const sourceId = localStorage.getItem(OPERATIONAL_SOURCE_KEY) || crypto.randomUUID();
+            for (const row of rows) {
+              const o = Object.fromEntries(
+                head.map((h, i) => [h.trim(), (row[i] || "").trim()]),
+              );
+              o.date = toDate(o.date || "");
+              o.qty = num(o.qty);
+              o.cost = num(o.cost);
+              o.price = num(o.price);
+              o.order = o.order || "";
+              o.notes = o.notes || "";
+              o.code = o.code || "";
+              if (
+                !(
+                  o.date &&
+                  o.unit &&
+                  o.product &&
+                  o.supplier &&
+                  o.type &&
+                  o.qty > 0
+                ) ||
+                !storeIdByName.has(o.unit) ||
+                !types.includes(o.type)
+              ) {
+                bad++;
+                continue;
+              }
+              const rowKey = key(o);
+              if (seen.has(rowKey)) {
+                dup++;
+                continue;
+              }
+              const product = products.find(
+                  (entry) =>
+                    (o.code && entry.code === o.code) ||
+                    entry.name.toLowerCase() === o.product.toLowerCase(),
+                ),
+                payload = {
+                  data_ocorrencia: o.date,
+                  loja_id: storeIdByName.get(o.unit),
+                  pedido_id: orderIdByNumber.get(o.order) || null,
+                  produto_id: product?.id || null,
+                  produto_nome: o.product,
+                  codigo: o.code,
+                  fornecedor: o.supplier,
+                  quantidade: o.qty,
+                  valor_unitario: o.cost,
+                  motivo: o.type,
+                  descricao: o.notes,
+                  responsavel_id: supplierAuthUser.id,
+                  legacy_id: `${sourceId}:csv:${crypto.randomUUID()}`,
+                };
+              const { error } = await supabaseClient.from("perdas").insert(payload);
+              if (error) throw error;
+              seen.add(rowKey);
+              added++;
             }
-            if (seen.has(key(o))) {
-              dup++;
-              continue;
-            }
-            if (!units.includes(o.unit)) units.push(o.unit);
-            if (!types.includes(o.type)) types.push(o.type);
-            records.push({ ...o, id: Date.now() + added });
-            added++;
+            await loadOperationalData();
+            toast(`${added} importado(s), ${dup} repetido(s), ${bad} com erro.`);
+          } catch (error) {
+            toast(`Importação interrompida após ${added} registro(s): ${error.message || error}`);
+          } finally {
+            e.target.value = "";
           }
-          save("chokTypes", types);
-          persist();
-          populate();
-          render();
-          toast(`${added} importado(s), ${dup} repetido(s), ${bad} com erro.`);
+        };
+        fr.onerror = () => {
+          toast("Não foi possível ler o arquivo CSV.");
           e.target.value = "";
         };
         fr.readAsArrayBuffer(file);
       }
       function backup() {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem gerar backups.");
+        if (!productsLoaded || !supplierDebtsLoaded)
+          return toast("Aguarde a sincronização dos dados antes de gerar o backup.");
         download(
           `backup_chok_doce_${iso(new Date())}.json`,
           JSON.stringify({
             records,
             units,
-            products: productsLoaded ? products : load("chokProducts", []),
+            products,
             orders,
             types,
             cfg,
@@ -2908,98 +3284,172 @@
             )
               throw 0;
             if (
+              activeProfile?.role !== "administrador"
+            )
+              throw new Error("Somente administradores podem restaurar backups.");
+            if (
               !confirm(
-                "Substituir os dados locais e mesclar os produtos e pendências deste backup no Supabase? Produtos e pendências já existentes no Supabase não serão apagados.",
+                "Mesclar este backup com os dados do Supabase? Os dados existentes não serão apagados.",
               )
             )
               return;
-            if (d.products.length && !productsLoaded) {
-              toast(
-                "Entre com uma conta autorizada na seção Controle de fornecedores antes de importar produtos do backup.",
-              );
-              return;
+            if (d.products.length) {
+              await importProductsToSupabase(d.products);
+              await loadSupabaseProducts();
             }
-            if (d.products.length) await importProductsToSupabase(d.products);
-            ({ records, units, orders } = d);
-            if (
-              d.supplierDebts !== undefined ||
-              d.localSupplierDebts !== undefined
-            ) {
-              const sourceId = supplierDebtSourceId(),
-                rows = [
-                  ...(d.localSupplierDebts || []),
-                  ...(d.supplierDebts || []),
-                ],
-                byLegacyId = new Map();
-              rows.forEach((row, index) => {
-                if (!row || typeof row !== "object") return;
-                const legacyId =
-                  row.legacyId ||
-                  row.legacy_id ||
-                  `${sourceId}:${String(row.id ?? index + 1)}`,
-                uuidId =
-                  typeof row.id === "string" &&
-                  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-                    row.id,
-                  ),
-                normalized = {
-                  ...row,
-                  id: uuidId ? row.id : String(row.id ?? index + 1),
-                  supplier: row.supplier || row.fornecedor || "",
-                  amount: Number(row.amount ?? row.valor_devido),
-                  description: row.description || row.descricao || "",
-                  status:
-                    row.status === "quitado" || row.status === "pago"
-                      ? "quitado"
-                      : "aberto",
-                  legacyId,
-                };
-                const existing = byLegacyId.get(legacyId);
-                if (!existing || (uuidId && !existing.isUuid))
-                  byLegacyId.set(legacyId, { ...normalized, isUuid: uuidId });
-              });
-              legacySupplierDebts = [...byLegacyId.values()].map(
-                ({ isUuid, ...row }) => row,
-              );
-              localStorage.setItem(
-                "chokSupplierDebts",
-                JSON.stringify(legacySupplierDebts),
-              );
-              localStorage.removeItem(SUPPLIER_DEBTS_MIGRATION_KEY);
+            const existingUnitNames = new Set(units.map((unit) => unit.toLowerCase()));
+            for (const rawName of d.units) {
+              const name = String(rawName || "").trim();
+              if (!name || existingUnitNames.has(name.toLowerCase())) continue;
+              const code = name
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_|_$/g, "")
+                .slice(0, 40);
+              const { error } = await supabaseClient
+                .from("lojas")
+                .insert({ nome: name, codigo: code || `loja_${Date.now()}` });
+              if (error) throw error;
+              existingUnitNames.add(name.toLowerCase());
             }
-            storeLosses =
-              d.storeLosses &&
-              typeof d.storeLosses === "object" &&
-              !Array.isArray(d.storeLosses)
-                ? d.storeLosses
-                : {};
-            normalizeStoreLosses();
-            if (d.types) {
-              types.splice(0, types.length, ...d.types);
-              save("chokTypes", types);
-            }
-            if (d.cfg) {
-              cfg = d.cfg;
-              save("chokCfg", cfg);
-              applyCfg();
-            }
-            const persisted = persist();
-            populate();
-            clearFilters();
-            if (!persisted) return;
-            if (supplierAuthUser && legacySupplierDebts.length) {
-              try {
-                await migrateLocalSupplierDebts(supplierAuthUser);
-                await loadSupplierDebts();
-              } catch (error) {
-                showSupplierDataStatus(
-                  `Dados locais restaurados, mas não foi possível importar as pendências para o Supabase: ${error.message || error}`,
-                  true,
+            if (Array.isArray(d.types) && d.types.length) {
+              const { error } = await supabaseClient
+                .from("tipos_avaria")
+                .upsert(
+                  d.types.map((nome) => ({ nome: String(nome).trim() })),
+                  { onConflict: "nome", ignoreDuplicates: true },
                 );
-                return;
+              if (error) throw error;
+            }
+            const unitRows = (await supabaseClient
+              .from("lojas")
+              .select("id,nome")
+              .eq("ativo", true));
+            if (unitRows.error) throw unitRows.error;
+            const unitMap = new Map(
+              (unitRows.data || []).map((unit) => [unit.nome, unit.id]),
+            );
+            const orderRows = d.orders
+              .map((order) => ({
+                numero: String(order.number || order.numero || "").trim(),
+                data: order.date || order.data || null,
+                fornecedor: String(order.supplier || order.fornecedor || ""),
+                loja_id: unitMap.get(String(order.unit || "")) || null,
+                valor: Number(order.value ?? order.valor) || 0,
+                created_by: supplierAuthUser.id,
+              }))
+              .filter((order) => order.numero);
+            if (orderRows.length) {
+              const { error } = await supabaseClient
+                .from("pedidos")
+                .upsert(orderRows, { onConflict: "numero" });
+              if (error) throw error;
+            }
+            if (d.storeLosses && typeof d.storeLosses === "object") {
+              for (const [name, rawValue] of Object.entries(d.storeLosses)) {
+                const storeId = unitMap.get(name),
+                  value = Number(rawValue);
+                if (!storeId || !Number.isFinite(value) || value < 0) continue;
+                const { error } = await supabaseClient
+                  .from("lojas")
+                  .update({ perda_informada: value })
+                  .eq("id", storeId);
+                if (error) throw error;
               }
             }
-            toast("Backup restaurado.");
+            const { data: savedOrders, error: savedOrdersError } =
+              await supabaseClient.from("pedidos").select("id,numero");
+            if (savedOrdersError) throw savedOrdersError;
+            const ordersByNumber = new Map(
+              (savedOrders || []).map((order) => [order.numero, order.id]),
+            );
+            const uuidPattern =
+              /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+            const backupId = crypto.randomUUID();
+            const backupLosses = d.records.map((record, index) => {
+              const unit = String(record.unit || "").trim(),
+                productName = String(record.product || "").trim(),
+                quantity = Number(record.qty);
+              if (!unitMap.has(unit) || !productName || !record.type || quantity <= 0)
+                throw new Error(`Ocorrência ${index + 1} inválida ou sem unidade cadastrada.`);
+              const product = products.find(
+                  (entry) =>
+                    (record.code && entry.code === String(record.code)) ||
+                    entry.name.toLowerCase() === productName.toLowerCase(),
+                ),
+                payload = {
+                  data_ocorrencia: toDate(record.date) || iso(new Date()),
+                  loja_id: unitMap.get(unit),
+                  pedido_id: ordersByNumber.get(String(record.order || "")) || null,
+                  produto_id: product?.id || null,
+                  produto_nome: productName,
+                  codigo: String(record.code || ""),
+                  fornecedor: String(record.supplier || ""),
+                  quantidade: quantity,
+                  valor_unitario: Number(record.cost) || 0,
+                  motivo: String(record.type),
+                  descricao: String(record.notes || ""),
+                  responsavel_id: supplierAuthUser.id,
+                };
+              if (uuidPattern.test(String(record.id || "")))
+                payload.id = record.id;
+              else
+                payload.legacy_id = `${backupId}:perda:${String(record.id ?? index + 1)}`;
+              return payload;
+            });
+            const uuidLosses = backupLosses.filter((record) => record.id),
+              legacyLosses = backupLosses.filter((record) => record.legacy_id);
+            if (uuidLosses.length) {
+              const { error } = await supabaseClient
+                .from("perdas")
+                .upsert(uuidLosses, { onConflict: "id" });
+              if (error) throw error;
+            }
+            if (legacyLosses.length) {
+              const { error } = await supabaseClient
+                .from("perdas")
+                .upsert(legacyLosses, { onConflict: "legacy_id", ignoreDuplicates: true });
+              if (error) throw error;
+            }
+            if (d.cfg && typeof d.cfg === "object") {
+              cfg = { ...cfg, ...d.cfg };
+              await saveAppSettings();
+              applyCfg();
+            }
+            const debtRows = [
+              ...(d.supplierDebts || []),
+              ...(d.localSupplierDebts || []),
+            ]
+              .map((debt, index) => ({
+                fornecedor: String(debt.supplier || debt.fornecedor || "").trim(),
+                valor_devido: Number(debt.amount ?? debt.valor_devido),
+                descricao: String(debt.description || debt.descricao || "").trim(),
+                status:
+                  debt.status === "quitado" || debt.status === "pago"
+                    ? "quitado"
+                    : "aberto",
+                user_id: supplierAuthUser.id,
+                legacy_id: `backup:${String(debt.legacyId || debt.id || index + 1)}`,
+              }))
+              .filter(
+                (debt) =>
+                  debt.fornecedor &&
+                  debt.descricao &&
+                  Number.isFinite(debt.valor_devido) &&
+                  debt.valor_devido > 0,
+              );
+            if (debtRows.length) {
+              const { error } = await supabaseClient
+                .from(SUPPLIER_DEBTS_TABLE)
+                .upsert(debtRows, { onConflict: "legacy_id", ignoreDuplicates: true });
+              if (error) throw error;
+            }
+            await loadOperationalData();
+            await loadSupplierDebts();
+            clearFilters();
+            toast("Backup mesclado e carregado no Supabase.");
           })
           .catch((error) =>
             toast(`Falha ao restaurar backup: ${error.message || "arquivo inválido."}`),
@@ -3055,17 +3505,24 @@
                         <span>Venda: ${money(product.price)}</span>
                       </div>
                     </div>
-                    <div class="product-actions">
-                      <button class="edit product-delete" onclick="removeProduct('${product.id}')">Excluir</button>
-                    </div>
+                    ${activeProfile?.role === "administrador" ? `<div class="product-actions"><button class="edit product-delete" onclick="removeProduct('${esc(product.id)}')">Desativar</button></div>` : ""}
                   </article>`,
               )
               .join("")
           : `<p class="product-empty">${
               productsLoaded
                 ? "Nenhum produto cadastrado. Use o formulário acima para adicionar o primeiro."
-                : "Entre com uma conta autorizada para carregar o catálogo compartilhado."
+                : "Carregando o catálogo compartilhado…"
             }</p>`;
+        $("stockUnit").innerHTML = units
+          .map((unit) => `<option value="${esc(unit)}">${esc(unit)}</option>`)
+          .join("");
+        $("stockProduct").innerHTML = products
+          .map(
+            (product) =>
+              `<option value="${esc(product.id)}">${esc(product.name)}${product.code ? ` — ${esc(product.code)}` : ""}</option>`,
+          )
+          .join("");
         $("storeList").innerHTML = units
           .map(
             (u, i) =>
@@ -3076,7 +3533,7 @@
           ? orders
               .map(
                 (o, i) =>
-                  `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(o.number)}</b> · ${esc(o.supplier || "—")} · ${money(o.value)} <button class="edit" style="color:#d45b62" onclick="removeOrder(${i})">Excluir</button></div>`,
+                  `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(o.number)}</b> · ${esc(o.supplier || "—")} · ${money(o.value)} ${activeProfile?.role === "administrador" ? `<button class="edit" style="color:#d45b62" onclick="removeOrder(${i})">Desativar</button>` : ""}</div>`,
               )
               .join("")
           : "Nenhum pedido cadastrado.";
@@ -3107,6 +3564,24 @@
           !supplierAuthUser || !productsAuthorized;
         $("productSubmit").disabled = !productsLoaded;
       }
+      async function loadAllRows(table, columns, orderColumn) {
+        const pageSize = 500,
+          rows = [];
+        let offset = 0;
+        while (true) {
+          const { data, error } = await supabaseClient
+            .from(table)
+            .select(columns)
+            .order(orderColumn, { ascending: false })
+            .order("id", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          rows.push(...(data || []));
+          if (!data || data.length < pageSize) break;
+          offset += pageSize;
+        }
+        return { data: rows, error: null };
+      }
       function mapProduct(row) {
         return {
           id: row.id,
@@ -3128,6 +3603,7 @@
         productsLoaded = true;
         refreshMasters();
         renderSupplierDebts();
+        renderStock();
         showProductDataStatus("");
       }
       async function saveSupabaseProduct(product) {
@@ -3185,6 +3661,14 @@
           throw new Error("O cadastro local antigo de produtos está inválido e foi preservado.");
         showProductDataStatus("Importando produtos antigos para o Supabase…");
         await importProductsToSupabase(rows);
+        const missing = rows.some((row) => {
+          const payload = productPayload(row);
+          return !products.some((product) => sameProduct(product, payload));
+        });
+        if (missing)
+          throw new Error(
+            "A verificação do catálogo não encontrou todos os produtos antigos no Supabase. A cópia local foi preservada.",
+          );
         localStorage.removeItem("chokProducts");
       }
       async function subscribeProductChanges() {
@@ -3218,6 +3702,8 @@
           if (!productsLoaded) await loadSupabaseProducts();
           await migrateLocalProducts();
           await loadSupabaseProducts();
+          if (activeProfile?.role === "administrador")
+            await migrateLocalOperationalData();
           await subscribeProductChanges();
         } catch (error) {
           showProductDataStatus(
@@ -3226,10 +3712,695 @@
           );
         }
       }
+      async function loadOperationalData() {
+        const requests = [
+          supabaseClient
+            .from("lojas")
+            .select("id,nome,codigo,ativo,perda_informada")
+            .eq("ativo", true)
+            .order("nome"),
+          supabaseClient
+            .from("perdas")
+            .select(
+              "id,data_ocorrencia,loja_id,pedido_id,produto_id,produto_nome,codigo,fornecedor,quantidade,valor_unitario,motivo,descricao,responsavel_nome",
+            )
+            .is("deleted_at", null)
+            .order("data_ocorrencia", { ascending: false }),
+          supabaseClient
+            .from("tipos_avaria")
+            .select("nome")
+            .eq("ativo", true)
+            .order("nome"),
+          supabaseClient
+            .from("pedidos")
+            .select("id,numero,data,fornecedor,loja_id,valor")
+            .eq("ativo", true)
+            .order("numero"),
+          supabaseClient
+            .from("configuracoes")
+            .select("valor")
+            .eq("chave", "chok_app")
+            .maybeSingle(),
+          supabaseClient
+            .from("estoque_atual")
+            .select("loja_id,produto_id,quantidade"),
+          supabaseClient
+            .from("estoque_movimentacoes")
+            .select("id,loja_id,produto_id,tipo,quantidade_delta,descricao,created_at,responsavel_id")
+            .order("created_at", { ascending: false })
+            .limit(100),
+          supabaseClient
+            .from("estoque_movimentacoes")
+            .select("*", { count: "exact", head: true }),
+          activeProfile?.role === "administrador"
+            ? supabaseClient
+                .from("perfis_usuarios")
+                .select("user_id,nome,email,role,ativo,must_change_password")
+                .order("nome")
+            : Promise.resolve({ data: [], error: null }),
+          activeProfile?.role === "administrador"
+            ? loadAllRows(
+                "logs_atividades",
+                "id,user_id,actor_email,actor_name,acao,modulo,descricao,created_at",
+                "created_at",
+              )
+            : Promise.resolve({ data: [], error: null }),
+          activeProfile?.role === "administrador"
+            ? loadAllRows(
+                "sessoes_usuarios",
+                "id,user_id,actor_email,login_at,logout_at",
+                "login_at",
+              )
+            : Promise.resolve({ data: [], error: null }),
+        ];
+        const results = await Promise.all(requests);
+        const failed = results.find((result) => result.error);
+        if (failed?.error) throw failed.error;
+        const [
+          storeResult,
+          lossResult,
+          typeResult,
+          orderResult,
+          configResult,
+          stockResult,
+          movementResult,
+          movementCountResult,
+          userResult,
+          logResult,
+          sessionResult,
+        ] = results;
+        const storeRows = storeResult.data || [],
+          storeById = new Map(storeRows.map((row) => [row.id, row])),
+          orderRows = orderResult.data || [],
+          orderById = new Map(orderRows.map((row) => [row.id, row]));
+        storeIdByName = new Map(storeRows.map((row) => [row.nome, row.id]));
+        orderIdByNumber = new Map(orderRows.map((row) => [row.numero, row.id]));
+        units = storeRows.map((row) => row.nome);
+        storeLosses = Object.fromEntries(
+          storeRows.map((row) => [row.nome, Number(row.perda_informada) || 0]),
+        );
+        types.splice(
+          0,
+          types.length,
+          ...(typeResult.data || []).map((row) => row.nome),
+        );
+        if (!types.length)
+          types.push(
+            "Vencimento",
+            "Amassados",
+            "Embalagem rasgada",
+            "Vazando/estourado",
+          );
+        orders = orderRows.map((row) => ({
+          id: row.id,
+          number: row.numero,
+          date: row.data || "",
+          supplier: row.fornecedor || "",
+          unit: storeById.get(row.loja_id)?.nome || "",
+          value: Number(row.valor) || 0,
+        }));
+        records = (lossResult.data || [])
+          .filter((row) => storeById.has(row.loja_id))
+          .map((row) => ({
+            id: row.id,
+            date: row.data_ocorrencia,
+            unit: storeById.get(row.loja_id).nome,
+            code: row.codigo || "",
+            product: row.produto_nome,
+            productId: row.produto_id,
+            supplier: row.fornecedor || "",
+            type: row.motivo,
+            qty: Number(row.quantidade),
+            cost: Number(row.valor_unitario) || 0,
+            price: 0,
+            order: orderById.get(row.pedido_id)?.numero || "",
+            orderId: row.pedido_id,
+            notes: row.descricao || "",
+            responsible: row.responsavel_nome || "",
+          }));
+        stockBalances = stockResult.data || [];
+        stockMovements = movementResult.data || [];
+        stockMovementsCount = movementCountResult.count || 0;
+        managedUsers = userResult.data || [];
+        auditLogs = logResult.data || [];
+        auditSessions = sessionResult.data || [];
+        populateAuditFilters();
+        appSettingsExists = Boolean(configResult.data);
+        if (configResult.data?.valor && typeof configResult.data.valor === "object") {
+          Object.assign(cfg, configResult.data.valor);
+          applyCfg();
+        }
+        normalizeStoreLosses();
+        populate();
+        render();
+        renderStock();
+        renderAudit();
+        renderManagedUsers();
+      }
+      function readLegacyJson(key, fallback) {
+        let raw;
+        try {
+          raw = localStorage.getItem(key);
+        } catch (error) {
+          throw new Error(`Não foi possível ler ${key}: ${error.message || error}`);
+        }
+        if (raw === null) return fallback;
+        try {
+          return JSON.parse(raw);
+        } catch {
+          throw new Error(`O dado local ${key} está inválido e foi preservado.`);
+        }
+      }
+      async function migrateLocalOperationalData() {
+        if (localStorage.getItem(OPERATIONAL_MIGRATION_KEY)) return;
+        if (activeProfile?.role !== "administrador") return;
+        let sourceId = localStorage.getItem(OPERATIONAL_SOURCE_KEY);
+        if (!sourceId) {
+          sourceId = crypto.randomUUID();
+          localStorage.setItem(OPERATIONAL_SOURCE_KEY, sourceId);
+        }
+        const oldUnits = readLegacyJson("chokUnits", [
+            "Loja 1",
+            "Loja 2",
+            "Loja 3",
+            "Loja 4",
+            "Loja 5",
+            "Depósito (CD)",
+          ]),
+          oldRecords = readLegacyJson("chokAvarias", []),
+          oldOrders = readLegacyJson("chokOrders", []),
+          oldTypes = readLegacyJson("chokTypes", []),
+          oldLosses = readLegacyJson("chokStoreLosses", {}),
+          oldCfg = readLegacyJson("chokCfg", null);
+        if (
+          !Array.isArray(oldUnits) ||
+          !Array.isArray(oldRecords) ||
+          !Array.isArray(oldOrders) ||
+          !Array.isArray(oldTypes) ||
+          !oldLosses ||
+          typeof oldLosses !== "object" ||
+          Array.isArray(oldLosses) ||
+          (oldCfg !== null &&
+            (typeof oldCfg !== "object" || Array.isArray(oldCfg)))
+        )
+          throw new Error("Os dados operacionais antigos estão inválidos e foram preservados.");
+        if (oldCfg && !appSettingsExists) {
+          cfg = { ...cfg, ...oldCfg };
+          await saveAppSettings();
+          applyCfg();
+        }
+        const canonicalUnit = (name) => {
+          const value = String(name || "").trim();
+          const storeNumber = value.match(/^Loja\s+(\d)$/i);
+          if (storeNumber) return `Loja 0${storeNumber[1]}`;
+          if (/^(Depósito \(CD\)|CD)$/i.test(value))
+            return "Centro de Distribuição (CD)";
+          return value;
+        };
+        const knownUnitNames = new Set(storeIdByName.keys());
+        for (const originalName of oldUnits) {
+          const name = canonicalUnit(originalName);
+          if (!name)
+            throw new Error("Uma unidade local está sem nome; os dados locais foram preservados.");
+          if (knownUnitNames.has(name)) continue;
+          if (activeProfile.role !== "administrador")
+            throw new Error(`A unidade local "${name}" ainda não existe no Supabase; um administrador precisa cadastrá-la.`);
+          const code = name
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_|_$/g, "")
+            .slice(0, 40);
+          const { error } = await supabaseClient
+            .from("lojas")
+            .insert({ nome: name, codigo: code || `loja_${Date.now()}` });
+          if (error) throw error;
+          knownUnitNames.add(name);
+        }
+        const { data: migratedStores, error: migratedStoreError } =
+          await supabaseClient
+            .from("lojas")
+            .select("id,nome,perda_informada")
+            .eq("ativo", true);
+        if (migratedStoreError) throw migratedStoreError;
+        storeIdByName = new Map(
+          (migratedStores || []).map((store) => [store.nome, store.id]),
+        );
+        const missingUnits = [
+          ...new Set(oldUnits.map(canonicalUnit)),
+        ].filter((name) => !storeIdByName.has(name));
+        if (missingUnits.length)
+          throw new Error(
+            `Unidade(s) antiga(s) não encontrada(s) no Supabase: ${missingUnits.join(", ")}.`,
+          );
+        if (oldTypes.length) {
+          const typeRows = [...new Set(oldTypes.map((name) => String(name).trim()).filter(Boolean))]
+            .map((nome) => ({ nome }));
+          const { error } = await supabaseClient
+            .from("tipos_avaria")
+            .upsert(typeRows, { onConflict: "nome", ignoreDuplicates: true });
+          if (error) throw error;
+          let { data: verifiedTypes, error: typeReadError } =
+            await supabaseClient.from("tipos_avaria").select("nome");
+          if (typeReadError) throw typeReadError;
+          let existingTypeNames = new Set(
+            (verifiedTypes || []).map((row) => row.nome),
+          );
+          for (const row of typeRows) {
+            if (existingTypeNames.has(row.nome)) continue;
+            const { error: activateError } = await supabaseClient
+              .from("tipos_avaria")
+              .update({ ativo: true })
+              .eq("nome", row.nome);
+            if (activateError) throw activateError;
+          }
+          ({ data: verifiedTypes, error: typeReadError } =
+            await supabaseClient.from("tipos_avaria").select("nome"));
+          if (typeReadError) throw typeReadError;
+          existingTypeNames = new Set(
+            (verifiedTypes || []).map((row) => row.nome),
+          );
+          if (typeRows.some((row) => !existingTypeNames.has(row.nome)))
+            throw new Error("A verificação não encontrou todos os tipos locais no Supabase.");
+        }
+        if (oldOrders.some((order) => !String(order?.number || order?.numero || "").trim()))
+          throw new Error("Há pedido(s) local(is) sem número; os dados locais foram preservados.");
+        const orderRows = oldOrders
+          .map((order, index) => {
+            const number = String(order.number || order.numero || "").trim();
+            if (!number) return null;
+            const unit = canonicalUnit(order.unit || order.unidade || "");
+            return {
+              numero: number,
+              data: order.date || order.data || null,
+              fornecedor: String(order.supplier || order.fornecedor || ""),
+              loja_id: storeIdByName.get(unit) || null,
+              valor: Number(order.value ?? order.valor) || 0,
+              legacy_id: `${sourceId}:pedido:${String(order.id ?? index + 1)}`,
+              created_by: supplierAuthUser.id,
+            };
+          })
+          .filter(Boolean);
+        if (orderRows.length) {
+          const { error } = await supabaseClient
+            .from("pedidos")
+            .upsert(orderRows, { onConflict: "numero", ignoreDuplicates: true });
+          if (error) throw error;
+        }
+        const { data: currentOrders, error: orderReadError } =
+          await supabaseClient.from("pedidos").select("id,numero");
+        if (orderReadError) throw orderReadError;
+        orderIdByNumber = new Map(
+          (currentOrders || []).map((order) => [order.numero, order.id]),
+        );
+        if (orderRows.some((order) => !orderIdByNumber.has(order.numero)))
+          throw new Error("A verificação não encontrou todos os pedidos locais no Supabase.");
+        for (const originalName of Object.keys(oldLosses)) {
+          const name = canonicalUnit(originalName),
+            storeId = storeIdByName.get(name),
+            amount = Number(oldLosses[originalName]);
+          if (!storeId || !Number.isFinite(amount) || amount < 0)
+            throw new Error(`O valor de perda local da unidade "${name}" é inválido ou a unidade não existe.`);
+          const { error } = await supabaseClient
+            .from("lojas")
+            .update({ perda_informada: amount })
+            .eq("id", storeId);
+          if (error) throw error;
+        }
+        if (Object.keys(oldLosses).length) {
+          const { data: verifiedStores, error: storeReadError } =
+            await supabaseClient
+              .from("lojas")
+              .select("nome,perda_informada")
+              .eq("ativo", true);
+          if (storeReadError) throw storeReadError;
+          const lossByName = new Map(
+            (verifiedStores || []).map((store) => [
+              store.nome,
+              Number(store.perda_informada),
+            ]),
+          );
+          for (const [name, rawValue] of Object.entries(oldLosses)) {
+            const canonicalName = canonicalUnit(name),
+              amount = Math.round(Number(rawValue) * 100) / 100;
+            if (lossByName.get(canonicalName) !== amount)
+              throw new Error(`A verificação não confirmou a perda informada de "${canonicalName}".`);
+          }
+        }
+        const lossRows = oldRecords
+          .map((record, index) => {
+            if (!record || typeof record !== "object") return null;
+            if (OLD.includes(`${record.id}|${record.date}`)) return null;
+            const unit = canonicalUnit(record.unit || record.unidade || ""),
+              storeId = storeIdByName.get(unit),
+              productName = String(record.product || record.produto || "").trim(),
+              quantity = Number(record.qty ?? record.quantidade),
+              cost = Number(record.cost ?? record.valor_unitario) || 0,
+              type = String(record.type || record.motivo || "").trim();
+            if (!storeId || !productName || !type || !Number.isFinite(quantity) || quantity <= 0)
+              return null;
+            const product = products.find(
+              (entry) =>
+                (record.code && entry.code === String(record.code)) ||
+                entry.name.toLowerCase() === productName.toLowerCase(),
+            );
+            return {
+              data_ocorrencia: toDate(record.date || record.data) || iso(new Date()),
+              loja_id: storeId,
+              pedido_id: orderIdByNumber.get(String(record.order || "")) || null,
+              produto_id: product?.id || null,
+              produto_nome: productName,
+              codigo: String(record.code || record.codigo || ""),
+              fornecedor: String(record.supplier || record.fornecedor || ""),
+              quantidade: quantity,
+              valor_unitario: cost,
+              motivo: type,
+              descricao: String(record.notes || record.descricao || ""),
+              responsavel_id: supplierAuthUser.id,
+              legacy_id: `${sourceId}:perda:${String(record.id ?? index + 1)}`,
+            };
+          })
+          .filter(Boolean);
+        const expectedLegacyLosses = oldRecords.filter(
+          (record) =>
+            record &&
+            typeof record === "object" &&
+            !OLD.includes(`${record.id}|${record.date}`),
+        ).length;
+        if (lossRows.length !== expectedLegacyLosses)
+          throw new Error(
+            `${expectedLegacyLosses - lossRows.length} ocorrência(s) local(is) não puderam ser convertidas. Os dados originais foram preservados para revisão.`,
+          );
+        if (lossRows.length) {
+          const { error } = await supabaseClient
+            .from("perdas")
+            .upsert(lossRows, { onConflict: "legacy_id", ignoreDuplicates: true });
+          if (error) throw error;
+          const expectedIds = lossRows.map((row) => row.legacy_id);
+          const { data: verified, error: verifyError } = await supabaseClient
+            .from("perdas")
+            .select("legacy_id")
+            .in("legacy_id", expectedIds);
+          if (verifyError) throw verifyError;
+          if ((verified || []).length !== new Set(expectedIds).size)
+            throw new Error("A verificação das ocorrências antigas no Supabase não encontrou todos os registros.");
+        }
+        await loadOperationalData();
+        localStorage.setItem(
+          OPERATIONAL_MIGRATION_KEY,
+          JSON.stringify({
+            userId: supplierAuthUser.id,
+            units: oldUnits.length,
+            records: lossRows.length,
+            orders: orderRows.length,
+            completedAt: new Date().toISOString(),
+          }),
+        );
+        toast(
+          `Dados locais migrados e verificados no Supabase. ${lossRows.length} ocorrência(s), ${orderRows.length} pedido(s). A cópia local foi mantida.`,
+        );
+      }
+      function renderStock() {
+        const stores = new Map(
+            units.map((name) => [storeIdByName.get(name), name]),
+          ),
+          productById = new Map(products.map((product) => [product.id, product])),
+          rows = stockBalances
+            .map((balance) => ({
+              unit: stores.get(balance.loja_id),
+              product: productById.get(balance.produto_id)?.name,
+              quantity: Number(balance.quantidade) || 0,
+            }))
+            .filter((row) => row.unit && row.product)
+            .sort(
+              (a, b) =>
+                a.unit.localeCompare(b.unit) ||
+                a.product.localeCompare(b.product),
+            );
+        $("stockList").innerHTML = rows.length
+          ? `<table><thead><tr><th>Unidade</th><th>Produto</th><th>Saldo</th></tr></thead><tbody>${rows
+              .map(
+                (row) =>
+                  `<tr><td>${esc(row.unit)}</td><td>${esc(row.product)}</td><td>${row.quantity.toLocaleString("pt-BR")}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="sub">Ainda não há movimentações de estoque.</p>';
+        const profileById = new Map(
+          managedUsers.map((profile) => [profile.user_id, profile.nome]),
+        );
+        $("stockMovementList").innerHTML = stockMovements.length
+          ? `<table><thead><tr><th>Data</th><th>Unidade</th><th>Produto</th><th>Tipo</th><th>Qtd.</th><th>Responsável</th><th>Descrição</th></tr></thead><tbody>${stockMovements
+              .map((movement) => {
+                const delta = Number(movement.quantidade_delta) || 0,
+                  date = new Date(movement.created_at).toLocaleString("pt-BR");
+                return `<tr><td>${esc(date)}</td><td>${esc(stores.get(movement.loja_id) || "—")}</td><td>${esc(productById.get(movement.produto_id)?.name || "Produto indisponível")}</td><td>${esc(movement.tipo)}</td><td>${delta.toLocaleString("pt-BR")}</td><td>${esc(profileById.get(movement.responsavel_id) || "—")}</td><td>${esc(movement.descricao || "")}</td></tr>`;
+              })
+              .join("")}</tbody></table>`
+          : '<p class="sub">Nenhuma movimentação registrada.</p>';
+        const typeSelect = $("stockType");
+        if (activeProfile?.role === "administrador") {
+          typeSelect.innerHTML =
+            '<option value="saida">Saída</option><option value="entrada">Entrada</option><option value="ajuste_positivo">Ajuste positivo</option><option value="ajuste_negativo">Ajuste negativo</option>';
+        } else {
+          typeSelect.innerHTML = '<option value="saida">Saída</option>';
+        }
+      }
+      async function saveStockMovement(e) {
+        e.preventDefault();
+        const role = activeProfile?.role,
+          type = $("stockType").value,
+          quantity = Number($("stockQty").value),
+          storeId = storeIdByName.get($("stockUnit").value),
+          productId = $("stockProduct").value;
+        if (!role || !storeId || !productId || !Number.isFinite(quantity) || quantity <= 0)
+          return toast("Informe unidade, produto e quantidade válidos.");
+        if (type !== "saida" && role !== "administrador")
+          return toast("Somente administradores podem registrar entradas ou ajustes.");
+        try {
+          const { error } = await supabaseClient
+            .from("estoque_movimentacoes")
+            .insert({
+              loja_id: storeId,
+              produto_id: productId,
+              tipo: type.startsWith("ajuste_") ? "ajuste" : type,
+              quantidade_delta:
+                type === "saida" || type === "ajuste_negativo"
+                  ? -quantity
+                  : quantity,
+              descricao: $("stockDescription").value.trim(),
+              responsavel_id: supplierAuthUser.id,
+            });
+          if (error) throw error;
+          $("stockQty").value = "";
+          $("stockDescription").value = "";
+          await loadOperationalData();
+          toast("Movimentação registrada no Supabase.");
+        } catch (error) {
+          toast(`Falha ao registrar movimentação: ${error.message || error}`);
+        }
+      }
+      function renderManagedUsers() {
+        if (activeProfile?.role !== "administrador") {
+          $("managedUserList").innerHTML = "";
+          return;
+        }
+        $("managedUserList").innerHTML = managedUsers.length
+          ? `<table><thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th></th></tr></thead><tbody>${managedUsers
+              .map(
+                (profile) =>
+                  `<tr><td>${esc(profile.nome)}<br><span class="sub">${esc(profile.email)}</span></td><td><select id="managedRole-${esc(profile.user_id)}"><option value="atendente" ${profile.role === "atendente" ? "selected" : ""}>Atendente</option><option value="gerente" ${profile.role === "gerente" ? "selected" : ""}>Gerente</option><option value="administrador" ${profile.role === "administrador" ? "selected" : ""}>Administrador</option></select></td><td><label><input id="managedActive-${esc(profile.user_id)}" type="checkbox" ${profile.ativo ? "checked" : ""} /> Ativo</label>${profile.must_change_password ? '<br><span class="sub">Troca de senha pendente</span>' : ""}</td><td><button class="edit" ${profile.user_id === supplierAuthUser?.id ? "disabled title=\"Não é permitido alterar seu próprio perfil\"" : ""} onclick="saveManagedUser('${esc(profile.user_id)}')">Salvar</button></td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="sub">Nenhum usuário cadastrado.</p>';
+      }
+      async function createManagedUser(e) {
+        e.preventDefault();
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem criar usuários.");
+        const form = e.target,
+          button = form.querySelector('button[type="submit"]'),
+          payload = {
+            email: $("nUser").value.trim().toLowerCase(),
+            password: $("nPass").value,
+            fullName: $("nName").value.trim(),
+            role: $("nRole").value,
+          };
+        button.disabled = true;
+        try {
+          const { data, error } = await supabaseClient.functions.invoke(
+            "admin-create-user",
+            { body: payload },
+          );
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          form.reset();
+          await loadOperationalData();
+          toast("Usuário criado. A senha temporária deverá ser alterada no primeiro acesso.");
+        } catch (error) {
+          toast(`Falha ao criar usuário: ${error.message || error}`);
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function saveManagedUser(userId) {
+        if (
+          activeProfile?.role !== "administrador" ||
+          userId === supplierAuthUser?.id
+        )
+          return toast("Não é permitido alterar este perfil.");
+        const role = $(`managedRole-${userId}`).value,
+          active = $(`managedActive-${userId}`).checked;
+        try {
+          const { data, error } = await supabaseClient
+            .from("perfis_usuarios")
+            .update({ role, ativo: active })
+            .eq("user_id", userId)
+            .select("user_id")
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) throw new Error("O perfil não foi encontrado.");
+          await loadOperationalData();
+          toast("Perfil de usuário atualizado.");
+        } catch (error) {
+          toast(`Falha ao atualizar o perfil: ${error.message || error}`);
+        }
+      }
+      function renderAudit() {
+        if (activeProfile?.role !== "administrador") return;
+        const selectedUser = $("auditFilterUser").value,
+          start = $("auditFilterStart").value,
+          end = $("auditFilterEnd").value,
+          matchesDate = (value) => {
+            const date = iso(new Date(value));
+            return (!start || date >= start) && (!end || date <= end);
+          },
+          filteredLogs = auditLogs.filter(
+            (entry) =>
+              (!selectedUser || entry.user_id === selectedUser) &&
+              (!$("auditFilterModule").value ||
+                entry.modulo === $("auditFilterModule").value) &&
+              (!$("auditFilterAction").value ||
+                entry.acao === $("auditFilterAction").value) &&
+              matchesDate(entry.created_at),
+          ),
+          filteredSessions = auditSessions.filter(
+            (session) =>
+              (!selectedUser || session.user_id === selectedUser) &&
+              matchesDate(session.login_at),
+          ),
+          activeUsers = managedUsers.filter(
+            (profile) =>
+              profile.ativo &&
+              (!selectedUser || profile.user_id === selectedUser),
+          ),
+          usersWithActivity = new Set(
+            filteredLogs.map((entry) => entry.user_id).filter(Boolean),
+          ),
+          usersWithoutActivity = activeUsers.filter(
+            (profile) => !usersWithActivity.has(profile.user_id),
+          ),
+          operationsByUser = new Map();
+        $("auditActiveUsers").textContent = activeUsers.length;
+        $("auditAccessCount").textContent = filteredSessions.length;
+        $("auditMovementCount").textContent =
+          Number(stockMovementsCount).toLocaleString("pt-BR");
+        $("auditNoActivityCount").textContent = usersWithoutActivity.length;
+        for (const entry of filteredLogs) {
+          const key = entry.user_id || entry.actor_email || "unknown",
+            current = operationsByUser.get(key) || {
+              name: entry.actor_name || entry.actor_email || "Usuário não identificado",
+              count: 0,
+            };
+          current.count++;
+          operationsByUser.set(key, current);
+        }
+        $("auditUserActivity").innerHTML = operationsByUser.size
+          ? `<table><thead><tr><th>Usuário</th><th>Operações</th></tr></thead><tbody>${[...operationsByUser.values()]
+              .sort((a, b) => b.count - a.count)
+              .map(
+                (entry) =>
+                  `<tr><td>${esc(entry.name)}</td><td>${entry.count}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="sub">Nenhuma operação encontrada nos filtros atuais.</p>';
+        $("auditNoActivityList").innerHTML = usersWithoutActivity.length
+          ? `<ul>${usersWithoutActivity
+              .map(
+                (profile) =>
+                  `<li>${esc(profile.nome)} — ${esc(profile.email)}</li>`,
+              )
+              .join("")}</ul>`
+          : '<p class="sub">Todos os usuários ativos possuem operações auditadas no período.</p>';
+        $("auditLogList").innerHTML = filteredLogs.length
+          ? `<table><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Descrição</th></tr></thead><tbody>${filteredLogs
+              .map(
+                (entry) =>
+                  `<tr><td>${esc(new Date(entry.created_at).toLocaleString("pt-BR"))}</td><td>${esc(entry.actor_name || entry.actor_email || "—")}</td><td>${esc(entry.acao)}</td><td>${esc(entry.modulo)}</td><td>${esc(entry.descricao)}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="sub">Nenhuma atividade registrada.</p>';
+        $("auditSessionList").innerHTML = filteredSessions.length
+          ? `<table><thead><tr><th>Login</th><th>E-mail</th><th>Encerramento</th></tr></thead><tbody>${filteredSessions
+              .map(
+                (session) =>
+                  `<tr><td>${esc(new Date(session.login_at).toLocaleString("pt-BR"))}</td><td>${esc(session.actor_email)}</td><td>${session.logout_at ? esc(new Date(session.logout_at).toLocaleString("pt-BR")) : "Não registrado"}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="sub">Nenhuma sessão registrada.</p>';
+      }
+      function populateAuditFilters() {
+        const setOptions = (id, placeholder, entries) => {
+          const element = $(id),
+            selected = element.value;
+          element.innerHTML =
+            `<option value="">${placeholder}</option>` +
+            entries
+              .map(
+                (entry) =>
+                  `<option value="${esc(entry.value)}">${esc(entry.label)}</option>`,
+              )
+              .join("");
+          if (entries.some((entry) => entry.value === selected))
+            element.value = selected;
+        };
+        setOptions(
+          "auditFilterUser",
+          "Todos os usuários",
+          managedUsers.map((profile) => ({
+            value: profile.user_id,
+            label: `${profile.nome} — ${profile.email}`,
+          })),
+        );
+        setOptions(
+          "auditFilterModule",
+          "Todos os módulos",
+          [...new Set(auditLogs.map((entry) => entry.modulo).filter(Boolean))]
+            .sort()
+            .map((value) => ({ value, label: value })),
+        );
+        setOptions(
+          "auditFilterAction",
+          "Todas as ações",
+          [...new Set(auditLogs.map((entry) => entry.acao).filter(Boolean))]
+            .sort()
+            .map((value) => ({ value, label: value })),
+        );
+      }
+      function clearAuditFilters() {
+        [
+          "auditFilterUser",
+          "auditFilterModule",
+          "auditFilterAction",
+          "auditFilterStart",
+          "auditFilterEnd",
+        ].forEach((id) => ($(id).value = ""));
+        renderAudit();
+      }
       async function saveProduct(e) {
         e.preventDefault();
-        if (!productsLoaded || !supplierAuthUser)
-          return toast("Entre com uma conta autorizada antes de cadastrar produtos.");
+        if (!productsLoaded || !["gerente", "administrador"].includes(activeProfile?.role))
+          return toast("Seu perfil não pode cadastrar produtos.");
         let p = {
           code: $("pCode").value.trim(),
           name: $("pName").value.trim(),
@@ -3254,19 +4425,24 @@
         }
       }
       async function removeProduct(id) {
-        if (!productsLoaded || !supplierAuthUser)
-          return toast("Entre no Supabase antes de excluir produtos.");
+        if (!productsLoaded || activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem desativar produtos.");
         const product = products.find((entry) => entry.id === id);
         if (!product) return toast("O produto selecionado não foi encontrado.");
         if (
+          records.some((record) => record.productId === id) ||
+          stockMovements.some((movement) => movement.produto_id === id)
+        )
+          return toast("Este produto possui histórico de perdas ou estoque e não pode ser desativado.");
+        if (
           confirm(
-            `Excluir "${product.name}" do cadastro compartilhado? Os registros de avarias existentes serão mantidos.`,
+            `Desativar "${product.name}" no catálogo? Os registros de avarias existentes serão mantidos.`,
           )
         ) {
           try {
             const { data, error } = await supabaseClient
               .from(PRODUCTS_TABLE)
-              .delete()
+              .update({ ativo: false })
               .eq("id", id)
               .select("id");
             if (error) throw error;
@@ -3275,28 +4451,43 @@
             products = products.filter((entry) => entry.id !== id);
             refreshMasters();
             renderSupplierDebts();
-            toast("Produto excluído do Supabase.");
+            toast("Produto desativado no Supabase.");
           } catch (error) {
             toast(`Falha ao excluir produto: ${error.message || error}`);
           }
         }
       }
-      function saveStore(e) {
+      async function saveStore(e) {
         e.preventDefault();
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem cadastrar unidades.");
         let n = $("storeName").value.trim();
         if (units.some((x) => x.toLowerCase() === n.toLowerCase())) {
           toast("Essa unidade já está cadastrada.");
           return;
         }
-        units.push(n);
-        storeLosses[n] = 0;
-        persist();
-        $("storeForm").reset();
-        populate();
-        render();
-        toast("Unidade adicionada.");
+        const code = n
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_|_$/g, "")
+          .slice(0, 40);
+        try {
+          const { error } = await supabaseClient
+            .from("lojas")
+            .insert({ nome: n, codigo: code || `loja_${Date.now()}` });
+          if (error) throw error;
+          $("storeForm").reset();
+          await loadOperationalData();
+          toast("Unidade cadastrada no Supabase.");
+        } catch (error) {
+          toast(`Falha ao cadastrar unidade: ${error.message || error}`);
+        }
       }
-      function renameStore(i) {
+      async function renameStore(i) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem renomear unidades.");
         let n = prompt("Novo nome da unidade:", units[i]);
         if (!n || !n.trim()) return;
         if (
@@ -3307,65 +4498,93 @@
           toast("Já existe uma unidade com esse nome.");
           return;
         }
-        let old = units[i];
-        units[i] = n.trim();
-        if (old !== units[i]) {
-          storeLosses[units[i]] = storeLosses[old] || 0;
-          delete storeLosses[old];
+        const old = units[i],
+          id = storeIdByName.get(old);
+        try {
+          const { error } = await supabaseClient
+            .from("lojas")
+            .update({ nome: n.trim() })
+            .eq("id", id);
+          if (error) throw error;
+          await loadOperationalData();
+          toast("Unidade atualizada no Supabase.");
+        } catch (error) {
+          toast(`Falha ao renomear unidade: ${error.message || error}`);
         }
-        records = records.map((r) =>
-          r.unit === old ? { ...r, unit: units[i] } : r,
-        );
-        orders = orders.map((o) =>
-          o.unit === old ? { ...o, unit: units[i] } : o,
-        );
-        persist();
-        populate();
-        render();
       }
-      function removeStore(i) {
+      async function removeStore(i) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem desativar unidades.");
         let name = units[i];
-        if (records.some((r) => r.unit === name)) {
+        const storeId = storeIdByName.get(name);
+        if (
+          records.some((r) => r.unit === name) ||
+          orders.some((order) => order.unit === name) ||
+          stockMovements.some((movement) => movement.loja_id === storeId) ||
+          Number(storeLosses[name]) > 0
+        ) {
           toast(
-            "Não é possível excluir: existem avarias vinculadas a esta unidade.",
+            "Não é possível desativar: existem registros, pedidos ou movimentações vinculadas a esta unidade.",
           );
           return;
         }
-        if (confirm(`Excluir ${name} do cadastro?`)) {
-          units.splice(i, 1);
-          delete storeLosses[name];
-          persist();
-          populate();
-          render();
+        if (confirm(`Desativar ${name}? Os dados históricos serão preservados.`)) {
+          try {
+            const { error } = await supabaseClient
+              .from("lojas")
+              .update({ ativo: false })
+              .eq("id", storeIdByName.get(name));
+            if (error) throw error;
+            await loadOperationalData();
+          } catch (error) {
+            toast(`Falha ao desativar unidade: ${error.message || error}`);
+          }
         }
       }
-      function saveOrder(e) {
+      async function saveOrder(e) {
         e.preventDefault();
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem administrar pedidos.");
+        const storeId = storeIdByName.get($("oUnit").value) || null;
         let o = {
-          number: $("oNumber").value.trim(),
-          date: $("oDate").value,
-          supplier: $("oSupplier").value.trim(),
-          unit: $("oUnit").value,
-          value: +$("oValue").value || 0,
+          numero: $("oNumber").value.trim(),
+          data: $("oDate").value || null,
+          fornecedor: $("oSupplier").value.trim(),
+          loja_id: storeId,
+          valor: +$("oValue").value || 0,
+          created_by: supplierAuthUser.id,
         };
-        let i = orders.findIndex((x) => x.number === o.number);
-        if (i >= 0) orders[i] = o;
-        else orders.push(o);
-        persist();
-        $("orderForm").reset();
-        refreshMasters();
-        toast("Pedido cadastrado/atualizado.");
+        try {
+          const { error } = await supabaseClient
+            .from("pedidos")
+            .upsert(o, { onConflict: "numero" });
+          if (error) throw error;
+          $("orderForm").reset();
+          await loadOperationalData();
+          toast("Pedido cadastrado/atualizado no Supabase.");
+        } catch (error) {
+          toast(`Falha ao salvar pedido: ${error.message || error}`);
+        }
       }
-      function removeOrder(i) {
+      async function removeOrder(i) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem desativar pedidos.");
         let n = orders[i].number;
         if (records.some((r) => r.order === n)) {
           toast("Pedido vinculado a avarias: não pode ser excluído.");
           return;
         }
-        if (confirm("Excluir este pedido?")) {
-          orders.splice(i, 1);
-          persist();
-          refreshMasters();
+        if (confirm("Desativar este pedido? Os dados históricos serão preservados.")) {
+          try {
+            const { error } = await supabaseClient
+              .from("pedidos")
+              .update({ ativo: false })
+              .eq("id", orders[i].id);
+            if (error) throw error;
+            await loadOperationalData();
+          } catch (error) {
+            toast(`Falha ao desativar pedido: ${error.message || error}`);
+          }
         }
       }
       function renderSupplierDebts() {
@@ -3416,11 +4635,11 @@
                       <span>Criada em ${Number.isNaN(created.getTime()) ? "—" : created.toLocaleString("pt-BR")}</span>
                     </div>
                   </div>
-                  <div class="supplier-debt-actions">
-                    <button class="edit" onclick="editSupplierDebt('${debt.id}')">Editar</button>
-                    <button class="edit" onclick="toggleSupplierDebtStatus('${debt.id}')">${isOpen ? "Marcar quitada" : "Reabrir"}</button>
-                    <button class="edit supplier-debt-delete" onclick="deleteSupplierDebt('${debt.id}')">Excluir</button>
-                  </div>
+                  ${activeProfile?.role === "administrador" ? `<div class="supplier-debt-actions">
+                    <button class="edit" onclick="editSupplierDebt('${esc(debt.id)}')">Editar</button>
+                    <button class="edit" onclick="toggleSupplierDebtStatus('${esc(debt.id)}')">${isOpen ? "Marcar quitada" : "Reabrir"}</button>
+                    <button class="edit supplier-debt-delete" onclick="deleteSupplierDebt('${esc(debt.id)}')">Excluir</button>
+                  </div>` : ""}
                 </article>`;
               })
               .join("")
@@ -3490,6 +4709,7 @@
         return sourceId;
       }
       async function migrateLocalSupplierDebts(user) {
+        if (activeProfile?.role !== "administrador") return;
         if (localStorage.getItem(SUPPLIER_DEBTS_MIGRATION_KEY)) return;
         const sourceId = supplierDebtSourceId(),
           legacyRowsById = new Map();
@@ -3581,17 +4801,11 @@
           `${legacyRows.length} pendência(s) local(is) confirmada(s) no Supabase. A cópia local foi mantida.`,
         );
       }
-      function showSupplierAuthError(message) {
-        $("supplierAuthError").textContent = message;
-        $("supplierAuthError").hidden = false;
-      }
       function showSupplierDataStatus(message, retry = false) {
         $("supplierDebtWorkspace").hidden = true;
-        $("supplierAuthPanel").hidden = true;
         $("supplierDataStatus").hidden = false;
         $("supplierDataStatusText").textContent = message;
         $("supplierRetryButton").hidden = !retry;
-        $("supplierDataSignOut").hidden = !supplierAuthUser;
       }
       async function subscribeSupplierDebtChanges() {
         if (supplierRealtimeChannel)
@@ -3625,23 +4839,18 @@
         const nextUserId = user?.id || null;
         if (
           nextUserId === supplierSessionUserId &&
-          (supplierDebtsLoading || supplierDebtsLoaded || !user)
+          (!user || supplierDebtsLoading || activeProfile)
         )
           return;
         supplierSessionUserId = nextUserId;
         const version = ++supplierSessionVersion;
         supplierAuthUser = user;
+        activeProfile = null;
         supplierDebtsLoaded = false;
         supplierDebts = [];
         productsLoaded = false;
         productsAuthorized = false;
         products = [];
-        refreshMasters();
-        showProductDataStatus(
-          user
-            ? "Verificando acesso ao catálogo compartilhado…"
-            : 'Para acessar o catálogo compartilhado, entre pela seção "Controle de fornecedores".',
-        );
         renderSupplierDebts();
         if (supplierRealtimeChannel) {
           await supabaseClient.removeChannel(supplierRealtimeChannel);
@@ -3652,43 +4861,63 @@
           productRealtimeChannel = null;
         }
         if (!user) {
+          handledAuthUserId = null;
+          appSessionId = null;
           supplierDebtsLoading = false;
-          $("supplierAuthPanel").hidden = false;
-          $("supplierAuthError").hidden = true;
           $("supplierDataStatus").hidden = true;
           $("supplierDebtWorkspace").hidden = true;
+          $("appShell").hidden = true;
+          $("login").hidden = false;
+          $("passwordChangeModal").classList.remove("open");
+          document.body.classList.add("login-open");
           return;
         }
         supplierDebtsLoading = true;
-        showSupplierDataStatus("Conectando ao banco e verificando os dados locais…");
-        $("supplierAuthEmail").textContent = user.email || user.id;
+        showLoginMessage("Validando seu perfil de acesso…", false);
         try {
-          const {
-            data: authorization,
-            error: authorizationError,
-          } = await supabaseClient
-            .from(SUPPLIER_AUTH_TABLE)
-            .select("user_id")
+          const { data: profile, error: profileError } = await supabaseClient
+            .from("perfis_usuarios")
+            .select("user_id,nome,email,role,ativo,must_change_password")
             .eq("user_id", user.id)
             .maybeSingle();
-          if (authorizationError) throw authorizationError;
-          if (!authorization) {
-            showProductDataStatus(
-              "Esta conta não está autorizada a acessar o catálogo compartilhado. Peça autorização ao administrador.",
-              true,
+          if (profileError) throw profileError;
+          if (!profile || !profile.ativo) {
+            showLoginMessage(
+              "Esta conta não está ativa. Peça a um administrador para liberar seu acesso.",
             );
-            showSupplierDataStatus(
-              "Esta conta ainda não está autorizada para acessar os dados. Peça ao administrador para autorizá-la no Supabase e tente novamente.",
-              true,
-            );
+            const { error: signOutError } =
+              await supabaseClient.auth.signOut();
+            if (signOutError) throw signOutError;
             return;
           }
+          activeProfile = profile;
+          current = profile.nome;
+          $("appShell").hidden = false;
+          $("login").hidden = true;
+          document.body.classList.remove("login-open");
+          $("supplierAuthEmail").textContent = user.email || user.id;
+          who();
+          applyRoleUI();
+          route();
+          if (profile.must_change_password)
+            $("passwordChangeModal").classList.add("open");
           productsAuthorized = true;
+          if (handledAuthUserId !== user.id) {
+            const { data: sessionId, error: sessionError } =
+              await supabaseClient.rpc("begin_user_session");
+            if (sessionError) throw sessionError;
+            appSessionId = sessionId;
+            handledAuthUserId = user.id;
+          }
+          await loadOperationalData();
+          if (version !== supplierSessionVersion) return;
           try {
             await loadSupabaseProducts();
             if (version !== supplierSessionVersion) return;
-            await migrateLocalProducts();
-            if (version !== supplierSessionVersion) return;
+            if (["gerente", "administrador"].includes(profile.role)) {
+              await migrateLocalProducts();
+              if (version !== supplierSessionVersion) return;
+            }
             await loadSupabaseProducts();
             if (version !== supplierSessionVersion) return;
             await subscribeProductChanges();
@@ -3699,25 +4928,33 @@
               true,
             );
           }
-          await migrateLocalSupplierDebts(user);
+          if (
+            productsLoaded &&
+            profile.role === "administrador"
+          ) {
+            try {
+              await migrateLocalOperationalData();
+            } catch (error) {
+              toast(
+                `A migração operacional foi interrompida e os dados locais foram preservados: ${error.message || error}`,
+              );
+            }
+          }
+          if (profile.role === "administrador")
+            await migrateLocalSupplierDebts(user);
           if (version !== supplierSessionVersion) return;
           await loadSupplierDebts();
           if (version !== supplierSessionVersion) return;
-          $("supplierAuthPanel").hidden = true;
           $("supplierDataStatus").hidden = true;
           $("supplierDebtWorkspace").hidden = false;
           await subscribeSupplierDebtChanges();
+          $("appDataStatus").hidden = true;
         } catch (error) {
           if (version !== supplierSessionVersion) return;
-          if (!productsAuthorized)
-            showProductDataStatus(
-              `Não foi possível verificar o acesso aos produtos: ${error.message || error}`,
-              true,
-            );
-          showSupplierDataStatus(
-            `Não foi possível carregar o Controle de Fornecedores: ${error.message || error}`,
-            true,
+          showAppDataStatus(
+            `Não foi possível carregar os dados do Supabase: ${error.message || error}`,
           );
+          toast(`Falha na inicialização dos dados: ${error.message || error}`);
         } finally {
           if (version === supplierSessionVersion)
             supplierDebtsLoading = false;
@@ -3725,10 +4962,10 @@
       }
       async function initSupabase() {
         if (!window.supabase || !window.supabase.createClient) {
-          showSupplierAuthError(
+          showLoginMessage(
             "A biblioteca Supabase não carregou. Verifique a conexão com a internet e recarregue a página.",
           );
-          $("supplierAuthSubmit").disabled = true;
+          $("loginSubmit").disabled = true;
           return;
         }
         supabaseClient = window.supabase.createClient(
@@ -3743,66 +4980,45 @@
           },
         );
         const authListener = supabaseClient.auth.onAuthStateChange(
-          (_event, session) => {
+          (event, session) => {
             setTimeout(() => {
               handleSupplierAuthSession(session?.user || null).catch(
                 (error) =>
-                  showSupplierAuthError(
+                  showLoginMessage(
                     `Falha ao atualizar a sessão Supabase: ${error.message || error}`,
                   ),
               );
+              if (event === "PASSWORD_RECOVERY")
+                $("passwordChangeModal").classList.add("open");
             }, 0);
           },
         );
         supplierAuthSubscription = authListener.data.subscription;
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) {
-          showSupplierAuthError(
+          showLoginMessage(
             `Não foi possível verificar a sessão Supabase: ${error.message}`,
           );
           return;
         }
         await handleSupplierAuthSession(data.session?.user || null);
       }
-      async function signInSupplierAuth(e) {
-        e.preventDefault();
-        if (!supabaseClient) {
-          showSupplierAuthError("A conexão com o Supabase não está disponível.");
-          return;
-        }
-        const button = $("supplierAuthSubmit");
-        button.disabled = true;
-        $("supplierAuthError").hidden = true;
-        try {
-          const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-              email: $("supplierAuthEmailInput").value.trim(),
-              password: $("supplierAuthPassword").value,
-            });
-          if (error) throw error;
-          $("supplierAuthPassword").value = "";
-          await handleSupplierAuthSession(data.user);
-        } catch (error) {
-          showSupplierAuthError(
-            `Não foi possível entrar: ${error.message || error}`,
-          );
-        } finally {
-          button.disabled = false;
-        }
-      }
-      async function signOutSupplierAuth() {
-        if (!supabaseClient) return;
-        try {
-          const { error } = await supabaseClient.auth.signOut();
-          if (error) throw error;
-          await handleSupplierAuthSession(null);
-        } catch (error) {
-          toast(`Falha ao sair do Supabase: ${error.message || error}`);
-        }
-      }
       async function retrySupplierData() {
-        if (supplierAuthUser)
-          await handleSupplierAuthSession(supplierAuthUser);
+        if (!supplierAuthUser || !activeProfile) return;
+        try {
+          showSupplierDataStatus("Atualizando dados de fornecedores…");
+          if (activeProfile.role === "administrador")
+            await migrateLocalSupplierDebts(supplierAuthUser);
+          await loadSupplierDebts();
+          $("supplierDataStatus").hidden = true;
+          $("supplierDebtWorkspace").hidden = false;
+          await subscribeSupplierDebtChanges();
+        } catch (error) {
+          showSupplierDataStatus(
+            `Não foi possível atualizar o Controle de Fornecedores: ${error.message || error}`,
+            true,
+          );
+        }
       }
       function resetSupplierDebtForm() {
         $("supplierDebtForm").reset();
@@ -3812,6 +5028,8 @@
       }
       async function saveSupplierDebt(e) {
         e.preventDefault();
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem alterar fornecedores.");
         if (!supplierAuthUser || !supplierDebtsLoaded)
           return toast("Entre no Supabase antes de salvar pendências.");
         const supplier = $("supplierDebtSupplier").value.trim(),
@@ -3858,6 +5076,8 @@
         }
       }
       function editSupplierDebt(id) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem alterar fornecedores.");
         const debt = supplierDebts.find((entry) => entry.id === id);
         if (!debt) {
           toast("A pendência selecionada não foi encontrada.");
@@ -3873,6 +5093,8 @@
         $("supplierDebtSupplier").focus();
       }
       async function toggleSupplierDebtStatus(id) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem alterar fornecedores.");
         if (!supplierAuthUser || !supplierDebtsLoaded)
           return toast("Entre no Supabase antes de atualizar pendências.");
         const debt = supplierDebts.find((entry) => entry.id === id);
@@ -3893,6 +5115,8 @@
         }
       }
       async function deleteSupplierDebt(id) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem excluir pendências.");
         if (!supplierAuthUser || !supplierDebtsLoaded)
           return toast("Entre no Supabase antes de excluir pendências.");
         const debt = supplierDebts.find((entry) => entry.id === id);
@@ -3937,24 +5161,12 @@
         }
       });
 
-      const save = (k, v) => {
-        try {
-          localStorage.setItem(k, JSON.stringify(v));
-        } catch (e) {
-          toast("Não foi possível salvar neste navegador.");
-        }
-      };
-      let cfg = load("chokCfg", {
+      let cfg = {
         name: "CHOK DOCE",
         sub: "Gestão operacional",
         sec: 8,
         theme: "light",
-      });
-      load("chokTypes", []).forEach((t) => {
-        if (!types.includes(t)) types.push(t);
-      });
-      const saved = load("chokTypes", null);
-      if (saved) types.splice(0, types.length, ...saved);
+      };
       function applyCfg() {
         document.documentElement.dataset.theme = cfg.theme;
         $("themeBtn").textContent =
@@ -3976,24 +5188,49 @@
         $("topLogoGrupo").src = $("logoGrupo").src;
         $("appFavicon").href = $("logoChok").src;
       }
-      function toggleTheme() {
-        cfg.theme = cfg.theme === "dark" ? "light" : "dark";
-        save("chokCfg", cfg);
-        applyCfg();
+      async function saveAppSettings() {
+        if (!activeProfile || activeProfile.role !== "administrador")
+          throw new Error("Somente administradores podem alterar as configurações.");
+        const { error } = await supabaseClient.from("configuracoes").upsert(
+          {
+            chave: "chok_app",
+            valor: cfg,
+            updated_by: supplierAuthUser.id,
+          },
+          { onConflict: "chave" },
+        );
+        if (error) throw error;
       }
-      function saveCfg(e) {
+      async function toggleTheme() {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem alterar o tema do sistema.");
+        cfg.theme = cfg.theme === "dark" ? "light" : "dark";
+        applyCfg();
+        try {
+          await saveAppSettings();
+        } catch (error) {
+          toast(`Falha ao salvar o tema no Supabase: ${error.message || error}`);
+        }
+      }
+      async function saveCfg(e) {
         e.preventDefault();
         Object.assign(cfg, {
           name: $("cName").value,
           sub: $("cSub").value,
           sec: +$("cSec").value,
         });
-        save("chokCfg", cfg);
-        applyCfg();
-        stop();
-        toast("Configurações salvas.");
+        try {
+          await saveAppSettings();
+          applyCfg();
+          stop();
+          toast("Configurações salvas no Supabase.");
+        } catch (error) {
+          toast(`Falha ao salvar configurações: ${error.message || error}`);
+        }
       }
       function setLogo(e, k) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem trocar as logos.");
         const f = e.target.files[0];
         if (!f) return;
         if (f.size > 700000) {
@@ -4001,10 +5238,14 @@
           return;
         }
         const fr = new FileReader();
-        fr.onload = () => {
+        fr.onload = async () => {
           cfg[k] = fr.result;
-          save("chokCfg", cfg);
           applyCfg();
+          try {
+            await saveAppSettings();
+          } catch (error) {
+            toast(`Falha ao salvar a logo no Supabase: ${error.message || error}`);
+          }
         };
         fr.readAsDataURL(f);
       }
@@ -4023,18 +5264,26 @@
         return selected ? units.filter((unit) => unit === selected) : units;
       }
       function renderLossBars() {
-        const visibleUnits = stageUnits();
+        const visibleUnits = stageUnits(),
+          periodRecords = filtered(),
+          values = visibleUnits.map((unit) => ({
+            unit,
+            value: sum(
+              periodRecords.filter((record) => record.unit === unit),
+              (record) => record.qty * record.cost,
+            ),
+          })),
+          max = Math.max(1, ...values.map((entry) => entry.value));
         $("lossBars").innerHTML = visibleUnits.length
-          ? visibleUnits
-              .map((unit) => {
-                const value = storeLosses[unit] || 0,
-                  percent = (value / 100000) * 100,
+          ? values
+              .map(({ unit, value }) => {
+                const percent = (value / max) * 100,
                   percentLabel = percent.toLocaleString("pt-BR", {
                     maximumFractionDigits: 1,
                   });
                 return `<div class="barrow">
                   <span>${esc(unit)}</span>
-                  <div class="track loss-track" role="progressbar" aria-label="Perdas em ${esc(unit)}" aria-valuemin="0" aria-valuemax="100000" aria-valuenow="${value}" aria-valuetext="${money(value)} de ${money(100000)}">
+                  <div class="track loss-track" role="progressbar" aria-label="Perdas em ${esc(unit)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}" aria-valuetext="${money(value)}">
                     <div class="fill loss-fill" style="width:${percent}%"></div>
                   </div>
                   <b>${money(value)}</b>
@@ -4044,38 +5293,9 @@
               .join("")
           : '<p class="sub">Nenhuma unidade para exibir.</p>';
       }
-      function editStageLoss() {
-        const visibleUnits = stageUnits(),
-          unit = visibleUnits[at],
-          input = $("stageLossInput"),
-          value = Number(input.value);
-        if (!unit) return;
-        if (!input.value || !input.checkValidity() || !Number.isFinite(value)) {
-          $("stageLossError").textContent =
-            "Informe um valor entre R$ 0 e R$ 100.000.";
-          $("stageLossError").hidden = false;
-          return;
-        }
-        storeLosses[unit] = value;
-        save("chokStoreLosses", storeLosses);
-        $("stageLossError").hidden = true;
-        $("sLoss").textContent = money(value);
-        renderLossBars();
-      }
-      function normalizeStageLoss() {
-        const visibleUnits = stageUnits(),
-          unit = visibleUnits[at],
-          input = $("stageLossInput");
-        if (!unit || input.checkValidity()) return;
-        input.value = String(storeLosses[unit] || 0);
-        $("stageLossError").textContent =
-          "O valor anterior foi mantido. Use um valor entre R$ 0 e R$ 100.000.";
-        $("stageLossError").hidden = false;
-      }
       function stage() {
         const a = filtered(),
           loss = (l) => sum(l, (r) => r.qty * r.cost);
-        normalizeStoreLosses();
         renderLossBars();
         const bar = (x, m) =>
           `<div class="barrow"><span>${esc(x.name)}</span><div class="track"><div class="fill" style="width:${(x.v / m) * 100}%"></div></div><b>${money(x.v)}</b></div>`;
@@ -4083,22 +5303,17 @@
         if (!visibleUnits.length) {
           $("sName").textContent = "Nenhuma unidade cadastrada";
           $("sLoss").textContent = money(0);
-          $("stageLossInput").value = "";
-          $("stageLossInput").disabled = true;
           $("sInfo").textContent = "Cadastre uma unidade para informar perdas.";
           $("sTop").innerHTML = "";
           return;
         }
-        $("stageLossInput").disabled = false;
         at =
           ((at % visibleUnits.length) + visibleUnits.length) %
           visibleUnits.length;
         const u = visibleUnits[at],
           l = a.filter((r) => r.unit === u);
         $("sName").textContent = u;
-        $("sLoss").textContent = money(storeLosses[u]);
-        $("stageLossInput").value = String(storeLosses[u]);
-        $("stageLossError").hidden = true;
+        $("sLoss").textContent = money(loss(l));
         $("sInfo").textContent =
           `${l.length} ocorrência(s) filtrada(s), ${sum(l, (r) => +r.qty)} item(ns). Unidade ${at + 1} de ${visibleUnits.length}.`;
         const p = [...new Set(l.map((r) => r.product))]
@@ -4125,30 +5340,45 @@
         timer = setInterval(() => step(1), cfg.sec * 1000);
         $("playBtn").textContent = "❚❚ Pausar";
       }
-      function addType(e) {
+      async function addType(e) {
         e.preventDefault();
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem administrar tipos.");
         const n = $("typeName").value.trim();
         if (!n || types.some((t) => t.toLowerCase() === n.toLowerCase()))
           return toast("Esse tipo já existe.");
-        types.push(n);
-        save("chokTypes", types);
-        e.target.reset();
-        populate();
-        render();
+        try {
+          const { error } = await supabaseClient
+            .from("tipos_avaria")
+            .insert({ nome: n });
+          if (error) throw error;
+          e.target.reset();
+          await loadOperationalData();
+        } catch (error) {
+          toast(`Falha ao cadastrar tipo: ${error.message || error}`);
+        }
       }
-      function removeType(i) {
+      async function removeType(i) {
+        if (activeProfile?.role !== "administrador")
+          return toast("Somente administradores podem desativar tipos.");
         if (records.some((r) => r.type === types[i]))
           return toast("Há avarias com esse tipo. Altere-as antes.");
-        types.splice(i, 1);
-        save("chokTypes", types);
-        populate();
-        render();
+        try {
+          const { error } = await supabaseClient
+            .from("tipos_avaria")
+            .update({ ativo: false })
+            .eq("nome", types[i]);
+          if (error) throw error;
+          await loadOperationalData();
+        } catch (error) {
+          toast(`Falha ao desativar tipo: ${error.message || error}`);
+        }
       }
       function typeRows() {
         $("typeList").innerHTML = types
           .map(
             (t, i) =>
-              `<p>${esc(t)} <button class="edit" onclick="removeType(${i})">Excluir</button></p>`,
+              `<p>${esc(t)} ${activeProfile?.role === "administrador" ? `<button class="edit" onclick="removeType(${i})">Desativar</button>` : ""}</p>`,
           )
           .join("");
       }
@@ -4156,33 +5386,62 @@
         inicio: "Visão geral",
         registros: "Registros de avarias",
         relatorios: "Perdas por loja",
+        estoque: "Controle de estoque",
         fornecedores: "Controle de fornecedores",
         produtos: "Produtos",
         unidades: "Lojas e CD",
         pedidos: "Pedidos",
         tipos: "Tipos de avaria",
         config: "Configurações",
+        auditoria: "Auditoria do sistema",
+      };
+      const PAGE_ROLES = {
+        inicio: ["atendente", "gerente", "administrador"],
+        registros: ["atendente", "gerente", "administrador"],
+        relatorios: ["atendente", "gerente", "administrador"],
+        estoque: ["atendente", "gerente", "administrador"],
+        fornecedores: ["atendente", "gerente", "administrador"],
+        produtos: ["atendente", "gerente", "administrador"],
+        unidades: ["administrador"],
+        pedidos: ["atendente", "gerente", "administrador"],
+        tipos: ["atendente", "gerente", "administrador"],
+        config: ["administrador"],
+        auditoria: ["administrador"],
       };
       function route() {
-        const h = location.hash.slice(1),
-          p =
-            h === "dashboard-perdas"
-              ? "fornecedores"
-              : TITLES[h]
-                ? h
-                : "inicio";
+        const hash = location.hash.slice(1),
+          requested =
+            hash === "perdas"
+              ? "relatorios"
+              : hash === "dashboard-perdas"
+                ? "fornecedores"
+                : hash,
+          desired = TITLES[requested] ? requested : "inicio",
+          allowed = PAGE_ROLES[desired]?.includes(activeProfile?.role),
+          p = activeProfile && allowed ? desired : "inicio";
+        if (activeProfile && !allowed)
+          toast("Seu perfil não tem acesso a essa seção.");
         document
           .querySelectorAll(".page")
           .forEach((e) => (e.hidden = e.dataset.page !== p));
         document
           .querySelectorAll("[data-go]")
-          .forEach((e) => e.classList.toggle("active", e.dataset.go === p));
+          .forEach((e) =>
+            e.classList.toggle(
+              "active",
+              e.dataset.go === p || (p === "relatorios" && e.dataset.go === "perdas"),
+            ),
+          );
         $("pageTitle").textContent = TITLES[p];
         $("pageDescription").textContent =
           p === "fornecedores"
             ? "Cadastre valores devidos, fornecedores e a descrição de cada pendência."
             : p === "produtos"
               ? "Gerencie o catálogo compartilhado de produtos, códigos e valores."
+              : p === "estoque"
+                ? "Consulte saldos e registre movimentações com histórico no Supabase."
+                : p === "auditoria"
+                  ? "Consulte os eventos auditados e as sessões de acesso."
               : "Acompanhe ocorrências, identifique perdas e compare o desempenho das unidades.";
         document.querySelector(".content>.filters").hidden = ![
           "inicio",
@@ -4219,91 +5478,201 @@
       applyCfg();
       populate();
       render();
-      showProductDataStatus(
-        'Para acessar o catálogo compartilhado, entre pela seção "Controle de fornecedores".',
-      );
       route();
 
-      let users = load("chokUsers", {});
-      const hash = async (t) =>
-        [
-          ...new Uint8Array(
-            await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)),
-          ),
-        ]
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-      const first = () => !Object.keys(users).length;
-      if (first()) {
-        $("lTitle").textContent = "Crie seu primeiro acesso";
+      let current = "";
+      function showLoginMessage(message, isError = true) {
+        $("lMsg").textContent = message;
+        $("lMsg").style.color = isError ? "#bd3b48" : "#1d7b55";
       }
-      try {
-        if (users[sessionStorage.getItem("chokLogged")])
-          $("login").hidden = true;
-      } catch (e) {}
-      document.body.classList.toggle("login-open", !$("login").hidden);
-      async function setUser(n, p) {
-        users[n] = await hash(n + ":" + p);
-        save("chokUsers", users);
+      function showAppDataStatus(message) {
+        $("appDataStatusText").textContent = message;
+        $("appDataStatus").hidden = false;
+      }
+      async function retryAppData() {
+        if (!supplierAuthUser || !activeProfile) return;
+        const button = $("appDataStatus").querySelector("button");
+        button.disabled = true;
+        try {
+          if (handledAuthUserId !== supplierAuthUser.id) {
+            const { data: sessionId, error } =
+              await supabaseClient.rpc("begin_user_session");
+            if (error) throw error;
+            appSessionId = sessionId;
+            handledAuthUserId = supplierAuthUser.id;
+          }
+          await loadOperationalData();
+          await loadSupabaseProducts();
+          if (["gerente", "administrador"].includes(activeProfile.role)) {
+            await migrateLocalProducts();
+            await loadSupabaseProducts();
+          }
+          if (activeProfile.role === "administrador") {
+            await migrateLocalOperationalData();
+            await migrateLocalSupplierDebts(supplierAuthUser);
+          }
+          await loadSupplierDebts();
+          $("supplierDataStatus").hidden = true;
+          $("supplierDebtWorkspace").hidden = false;
+          await subscribeSupplierDebtChanges();
+          await subscribeProductChanges();
+          $("appDataStatus").hidden = true;
+        } catch (error) {
+          showAppDataStatus(
+            `Não foi possível carregar os dados do Supabase: ${error.message || error}`,
+          );
+        } finally {
+          button.disabled = false;
+        }
+      }
+      function toggleLoginPassword() {
+        const password = $("lPass"),
+          toggle = $("loginPasswordToggle"),
+          show = password.type === "password";
+        password.type = show ? "text" : "password";
+        toggle.textContent = show ? "Ocultar" : "Mostrar";
+        toggle.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+        toggle.setAttribute("aria-pressed", String(show));
+      }
+      function applyRoleUI() {
+        if (!activeProfile) return;
+        document.querySelectorAll("[data-roles]").forEach((element) => {
+          const roles = element.dataset.roles.split(",");
+          element.hidden = !roles.includes(activeProfile.role);
+        });
+        document
+          .querySelectorAll("[data-write-roles]")
+          .forEach((element) => {
+            const roles = element.dataset.writeRoles.split(",");
+            element.hidden = !roles.includes(activeProfile.role);
+          });
+        document.querySelectorAll(".navlabel").forEach((label) => {
+          const nav = label.nextElementSibling;
+          label.hidden = !nav || ![...nav.querySelectorAll("a")].some((link) => !link.hidden);
+        });
+        $("supplierDebtWorkspace").hidden = !supplierDebtsLoaded;
       }
       async function enter(e) {
         e.preventDefault();
-        const n = $("lUser").value.trim().toLowerCase(),
-          p = $("lPass").value;
-        if (!n) return;
-        if (first()) await setUser(n, p);
-        else if (users[n] !== (await hash(n + ":" + p))) {
-          $("lMsg").textContent = "Usuário ou senha incorretos.";
-          return;
+        if (!supabaseClient)
+          return showLoginMessage("A conexão com o Supabase não está disponível.");
+        const button = $("loginSubmit");
+        button.disabled = true;
+        showLoginMessage("Verificando acesso…", false);
+        try {
+          const { error } = await supabaseClient.auth.signInWithPassword({
+            email: $("lUser").value.trim().toLowerCase(),
+            password: $("lPass").value,
+          });
+          if (error) throw error;
+          $("lPass").value = "";
+          showLoginMessage("");
+        } catch (error) {
+          showLoginMessage(`Não foi possível entrar: ${error.message || error}`);
+        } finally {
+          button.disabled = false;
         }
-        try {
-          sessionStorage.setItem("chokLogged", n);
-        } catch (x) {}
-        $("lMsg").textContent = "";
-        $("lPass").value = "";
-        current = n;
-        who();
-        $("login").hidden = true;
-        document.body.classList.remove("login-open");
       }
-      async function addUser(e) {
+      async function sendPasswordReset() {
+        if (!supabaseClient)
+          return showLoginMessage("A conexão com o Supabase não está disponível.");
+        const email = $("lUser").value.trim().toLowerCase();
+        if (!email || !$("lUser").checkValidity())
+          return showLoginMessage("Informe um e-mail válido para redefinir a senha.");
+        const button = $("loginReset");
+        button.disabled = true;
+        try {
+          const { error } =
+            await supabaseClient.auth.resetPasswordForEmail(email);
+          if (error) throw error;
+          showLoginMessage(
+            "Se a conta estiver cadastrada, você receberá as instruções de redefinição.",
+            false,
+          );
+        } catch (error) {
+          showLoginMessage(
+            `Não foi possível solicitar a redefinição: ${error.message || error}`,
+          );
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function changePassword(e) {
         e.preventDefault();
-        const f = e.target,
-          n = $("nUser").value.trim().toLowerCase();
-        if (!n) return;
-        await setUser(n, $("nPass").value);
-        f.reset();
-        toast("Usuário salvo.");
-      }
-      let current = "";
-      function who() {
-        let n = "";
+        const password = $("newPassword").value,
+          confirmation = $("confirmPassword").value;
+        if (password.length < 8)
+          return toast("A senha deve ter pelo menos 8 caracteres.");
+        if (password !== confirmation)
+          return toast("As senhas informadas não coincidem.");
         try {
-          n = sessionStorage.getItem("chokLogged") || n;
-        } catch (e) {}
-        n = n || current;
-        const t = n.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
-        $("uName").textContent = t;
-        $("uIni").textContent = t.charAt(0);
+          const { error: passwordError } =
+            await supabaseClient.auth.updateUser({ password });
+          if (passwordError) throw passwordError;
+          const { error: profileError } = await supabaseClient
+            .from("perfis_usuarios")
+            .update({ must_change_password: false })
+            .eq("user_id", supplierAuthUser.id);
+          if (profileError) throw profileError;
+          activeProfile.must_change_password = false;
+          $("passwordChangeModal").classList.remove("open");
+          $("newPassword").value = "";
+          $("confirmPassword").value = "";
+          toast("Senha atualizada.");
+        } catch (error) {
+          toast(`Falha ao atualizar a senha: ${error.message || error}`);
+        }
       }
-      who();
+      function who() {
+        const t = activeProfile?.nome || supplierAuthUser?.email || current;
+        $("uName").textContent = t;
+        $("uIni").textContent = t.charAt(0).toUpperCase();
+        $("uRole").textContent =
+          {
+            atendente: "Atendente",
+            gerente: "Gerente",
+            administrador: "Administrador",
+          }[activeProfile?.role] || "";
+      }
       addEventListener("click", (e) => {
         if (!$("menu").contains(e.target)) $("menu").open = false;
       });
-      function logout() {
+      async function logout() {
+        if (!supabaseClient) return;
         current = "";
         $("menu").open = false;
-        try {
-          sessionStorage.removeItem("chokLogged");
-        } catch (e) {}
+        showLoginMessage("");
         stop();
-        syncBrandAssets();
-        $("lTitle").textContent = "Entrar";
-        $("login").hidden = false;
-        document.body.classList.add("login-open");
+        if (appSessionId) {
+          try {
+            const { error } = await supabaseClient.rpc("close_user_session", {
+              session_id: appSessionId,
+            });
+            if (error)
+              toast(`Falha ao registrar encerramento da sessão: ${error.message}`);
+          } catch (error) {
+            toast(`Falha ao registrar encerramento da sessão: ${error.message || error}`);
+          }
+          appSessionId = null;
+        }
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+        } catch (error) {
+          toast(`Falha ao sair: ${error.message || error}`);
+        }
+      }
+      document.body.classList.add("login-open");
+      try {
+        localStorage.removeItem("chokUsers");
+        sessionStorage.removeItem("chokLogged");
+      } catch (error) {
+        showLoginMessage(
+          `Não foi possível limpar as credenciais locais antigas: ${error.message || error}`,
+        );
       }
       initSupabase().catch((error) =>
-        showSupplierAuthError(
+        showLoginMessage(
           `Não foi possível iniciar a conexão Supabase: ${error.message || error}`,
         ),
       );
