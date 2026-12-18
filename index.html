@@ -11,18 +11,26 @@
     />
     <style>
       :root {
-        --navy: #111c32;
-        --navy2: #1b2b49;
-        --blue: #2875e5;
-        --bg: #f3f6fb;
-        --ink: #182338;
-        --muted: #718096;
-        --line: #e5eaf2;
-        --white: #fff;
+        --bg-deep: #04202e;
+        --bg-navy: #0a3c55;
+        --blue-ocean: #0f5e83;
+        --blue-primary: #1786b4;
+        --blue-bright: #4fb3da;
+        --blue-soft: #98d5ee;
+        --bg-ice: #e1f2fa;
+        --navy: var(--bg-deep);
+        --navy2: var(--bg-navy);
+        --blue: var(--blue-primary);
+        --bg: var(--bg-ice);
+        --ink: #102b39;
+        --muted: #5a7685;
+        --line: #cfe4ed;
+        --white: #ffffff;
+        --card: #ffffff;
         --red: #e45d65;
         --amber: #e7a83e;
         --green: #2caa79;
-        --shadow: 0 8px 24px rgba(25, 42, 70, 0.06);
+        --shadow: 0 10px 28px rgba(4, 32, 46, 0.08);
       }
       * {
         box-sizing: border-box;
@@ -1549,6 +1557,619 @@
         #login .login-logos img + img {
           width: 66px;
           height: 58px;
+        }
+      }
+      body {
+        background: var(--bg-ice);
+        color: var(--ink);
+        font-family:
+          Inter,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      .sidebar {
+        width: 224px;
+        background: var(--bg-deep);
+        color: #fff;
+        padding: 22px 14px;
+      }
+      .brand {
+        border-color: rgba(152, 213, 238, 0.18);
+      }
+      .brand span,
+      .sidefoot {
+        color: var(--blue-soft);
+        opacity: 0.7;
+      }
+      .navlabel {
+        color: var(--blue-soft);
+        opacity: 0.72;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .nav a {
+        border: 1px solid transparent;
+        border-radius: 9px;
+        color: rgba(255, 255, 255, 0.78);
+        transition:
+          background 160ms ease,
+          color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease;
+      }
+      .nav a:hover {
+        background: var(--bg-navy);
+        color: #fff;
+        transform: translateX(2px);
+      }
+      .nav a.active {
+        border-color: rgba(152, 213, 238, 0.22);
+        background: linear-gradient(
+          115deg,
+          var(--blue-primary),
+          var(--blue-bright)
+        );
+        color: #fff;
+        box-shadow: 0 7px 18px rgba(23, 134, 180, 0.28);
+      }
+      .nav a:focus-visible,
+      .topbar-brandmarks:focus-visible {
+        outline: 2px solid var(--blue-bright);
+        outline-offset: 3px;
+      }
+      .main {
+        background: var(--bg-ice);
+      }
+      .topbar {
+        height: 62px;
+        background: #fff;
+        border-bottom-color: #d7ebf3;
+        box-shadow: 0 2px 10px rgba(4, 32, 46, 0.025);
+      }
+      .crumb {
+        color: var(--muted);
+      }
+      .topbar-brandmarks img {
+        border-color: var(--line);
+        box-shadow: 0 2px 6px rgba(4, 32, 46, 0.08);
+      }
+      .topbar-brandmarks img + img {
+        background: var(--bg-deep);
+      }
+      #menu summary {
+        min-height: 38px;
+        border: 1px solid var(--blue-soft);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--ink);
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          box-shadow 160ms ease;
+      }
+      #menu summary:hover {
+        border-color: var(--blue-bright);
+        background: var(--bg-ice);
+        box-shadow: 0 3px 10px rgba(15, 94, 131, 0.1);
+      }
+      #menu > button {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--ink);
+        box-shadow: var(--shadow);
+      }
+      .content {
+        padding: clamp(22px, 2.4vw, 34px);
+      }
+      .heading h1,
+      .card h3,
+      .tablehead h3 {
+        color: var(--bg-deep);
+      }
+      .heading p,
+      .sub,
+      .note {
+        color: var(--muted);
+      }
+      .btn {
+        border-color: #c4deea;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--bg-navy);
+        box-shadow: 0 2px 6px rgba(4, 32, 46, 0.035);
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          color 160ms ease,
+          transform 160ms ease;
+      }
+      .btn:not(.primary):hover {
+        border-color: var(--blue-bright);
+        background: var(--bg-ice);
+        color: var(--bg-deep);
+        filter: none;
+        transform: translateY(-1px);
+      }
+      .btn.primary {
+        border-color: var(--blue-primary);
+        background: var(--blue-primary);
+        color: #fff;
+        box-shadow: 0 5px 13px rgba(23, 134, 180, 0.2);
+      }
+      .btn.primary:hover {
+        border-color: var(--blue-bright);
+        background: var(--blue-bright);
+        color: var(--bg-deep);
+        filter: none;
+        transform: translateY(-1px);
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid rgba(79, 179, 218, 0.55);
+        outline-offset: 2px;
+      }
+      .card {
+        border-color: #d2e6ee;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--shadow);
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease;
+      }
+      .card h3 {
+        letter-spacing: -0.15px;
+      }
+      .kpis > .card {
+        overflow: hidden;
+        border-color: rgba(152, 213, 238, 0.22);
+        background: linear-gradient(125deg, var(--bg-navy), var(--blue-ocean));
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(4, 32, 46, 0.16);
+      }
+      .kpis > .card .kpi-top,
+      .kpis > .card .kpi-note {
+        color: rgba(255, 255, 255, 0.78);
+      }
+      .kpis > .card .kpi-value {
+        color: #fff;
+      }
+      .kpis > .card .kpi-icon {
+        border: 1px solid rgba(152, 213, 238, 0.2);
+        background: rgba(79, 179, 218, 0.2);
+        color: var(--blue-soft);
+      }
+      .kpis.page[data-page="inicio"] > .card:nth-child(7) {
+        border-color: rgba(255, 255, 255, 0.28);
+        background: linear-gradient(
+          125deg,
+          var(--blue-primary),
+          var(--blue-bright)
+        );
+      }
+      .kpis.page[data-page="inicio"] > .card:nth-child(7) .kpi-icon {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .unit-summary-card {
+        min-height: 144px;
+        border-color: #cfe4ed;
+      }
+      .unit-summary-card:hover {
+        border-color: var(--blue-bright);
+        background: #f5fbfe;
+        box-shadow: 0 12px 26px rgba(15, 94, 131, 0.12);
+        transform: translateY(-2px);
+      }
+      .unit-summary-value {
+        color: var(--bg-deep);
+      }
+      .unit-summary-card .btn {
+        margin-top: auto;
+      }
+      .charts .card,
+      .page:not(.kpis) > .card {
+        border-color: #d2e6ee;
+      }
+      .fill {
+        background: linear-gradient(90deg, var(--blue-primary), var(--blue-bright));
+      }
+      .track {
+        background: #dcecf2;
+      }
+      .donut {
+        background: conic-gradient(
+          var(--blue-primary) 0 55%,
+          var(--blue-bright) 55% 75%,
+          var(--red) 75% 90%,
+          var(--blue-soft) 90%
+        );
+      }
+      .legend {
+        color: var(--bg-navy);
+      }
+      .filters select,
+      .filters input,
+      .field input,
+      .field select,
+      .field textarea {
+        border-color: #c6e0eb;
+        border-radius: 9px;
+        background: #fff;
+        color: var(--ink);
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease,
+          background 150ms ease;
+      }
+      .filters :is(select, input):focus,
+      .field :is(input, select, textarea):focus {
+        border-color: var(--blue-primary);
+        outline: 0;
+        box-shadow: 0 0 0 3px rgba(79, 179, 218, 0.2);
+      }
+      .field label {
+        color: var(--bg-navy);
+      }
+      .tablehead {
+        border-bottom-color: #d7eaf1;
+      }
+      th {
+        background: var(--bg-navy);
+        color: #eaf8fd;
+        letter-spacing: 0.65px;
+      }
+      td {
+        border-bottom-color: #e6f0f4;
+        color: #294453;
+      }
+      tbody tr {
+        transition: background 130ms ease;
+      }
+      tbody tr:hover {
+        background: #f1f9fc;
+      }
+      .tag.blue,
+      .user-role {
+        border: 1px solid #c6e7f2;
+        background: var(--bg-ice);
+        color: var(--blue-ocean);
+      }
+      .edit {
+        color: var(--blue-primary);
+      }
+      .edit:hover {
+        color: var(--blue-ocean);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .modalback {
+        background: rgba(4, 32, 46, 0.68);
+        backdrop-filter: blur(3px);
+      }
+      .modal {
+        border: 1px solid #d5e8ef;
+        border-radius: 16px;
+        box-shadow: 0 24px 70px rgba(4, 32, 46, 0.22);
+      }
+      .modalhead h2 {
+        color: var(--bg-deep);
+      }
+      .x:hover {
+        color: var(--blue-primary);
+      }
+      .toast {
+        background: var(--bg-deep);
+        box-shadow: 0 10px 28px rgba(4, 32, 46, 0.24);
+      }
+      .supplier-debt-summary > .card:first-child,
+      .page[data-page="fornecedores"] .supplier-debt-list-card,
+      .page[data-page="produtos"] .product-list-card {
+        border-top-color: var(--blue-bright);
+        border-left-color: var(--blue-bright);
+      }
+      .supplier-debt-total,
+      .supplier-debt-amount {
+        color: var(--blue-ocean);
+      }
+      .page[data-page="fornecedores"] .card {
+        border-color: #cfe4ed;
+        box-shadow: var(--shadow);
+      }
+      .supplier-debt-row,
+      .product-row {
+        border-color: #d2e6ee;
+        border-radius: 11px;
+        background: #f7fbfd;
+        box-shadow: 0 3px 10px rgba(4, 32, 46, 0.045);
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease,
+          transform 150ms ease;
+      }
+      .supplier-debt-row:hover,
+      .product-row:hover {
+        border-color: var(--blue-soft);
+        box-shadow: 0 7px 18px rgba(15, 94, 131, 0.09);
+        transform: translateY(-1px);
+      }
+      .supplier-debt-status.open {
+        border: 1px solid #f1ddb1;
+      }
+      .supplier-debt-status.paid {
+        border: 1px solid #c5ead7;
+      }
+      .product-form-card,
+      .supplier-debt-form-card {
+        border-top-color: var(--blue-primary);
+      }
+      .product-form-card h3,
+      .supplier-debt-form-card h3,
+      .supplier-debt-row-header h4,
+      .product-row-heading h4 {
+        color: var(--bg-deep);
+      }
+      #stage {
+        border-color: #cfe4ed;
+        background:
+          radial-gradient(ellipse at 92% 10%, rgba(152, 213, 238, 0.3), transparent 32%),
+          #fff;
+      }
+      #stage #stageLossInput:focus {
+        border-color: var(--blue-primary);
+        box-shadow: 0 0 0 3px rgba(79, 179, 218, 0.22);
+      }
+      #lossBars .loss-fill {
+        background: linear-gradient(90deg, var(--blue-primary), var(--blue-bright));
+      }
+      #login {
+        --login-deep: var(--bg-deep);
+        --login-deep-2: var(--bg-navy);
+        --login-blue: var(--blue-ocean);
+        --login-bright: var(--blue-primary);
+        --login-sky: var(--blue-bright);
+        --login-pale: var(--blue-soft);
+        --login-soft: var(--bg-ice);
+        background:
+          radial-gradient(
+            ellipse at 12% 8%,
+            rgba(152, 213, 238, 0.56),
+            transparent 34%
+          ),
+          linear-gradient(135deg, var(--bg-ice), #f9fcfe 52%, #cceaf6);
+      }
+      #login .login-layout {
+        border-color: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 28px 80px rgba(4, 32, 46, 0.18);
+      }
+      #login .login-submit {
+        background: linear-gradient(
+          110deg,
+          var(--blue-primary),
+          var(--blue-bright)
+        );
+      }
+      #login .login-submit:hover {
+        background: linear-gradient(
+          110deg,
+          var(--bg-navy),
+          var(--blue-ocean)
+        );
+        color: #fff;
+      }
+      #login .login-field-icon {
+        background: linear-gradient(
+          145deg,
+          var(--blue-bright),
+          var(--blue-ocean)
+        );
+      }
+      #login .login-reset:hover,
+      #login .login-password-toggle:hover {
+        color: var(--blue-primary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      [data-theme="dark"] {
+        --bg-ice: #071b25;
+        --bg: var(--bg-ice);
+        --ink: #e8f4f8;
+        --muted: #9ebbc8;
+        --line: #244553;
+        --white: #0c2a38;
+        --card: #0c2a38;
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        color-scheme: dark;
+      }
+      html[data-theme="dark"] body,
+      html[data-theme="dark"] .main {
+        background: var(--bg-ice);
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .sidebar {
+        background: var(--bg-deep);
+      }
+      html[data-theme="dark"] .topbar,
+      html[data-theme="dark"] .card,
+      html[data-theme="dark"] .modal,
+      html[data-theme="dark"] .btn:not(.primary),
+      html[data-theme="dark"] input,
+      html[data-theme="dark"] select,
+      html[data-theme="dark"] textarea,
+      html[data-theme="dark"] #menu summary,
+      html[data-theme="dark"] #menu > button {
+        border-color: var(--line);
+        background: #0c2a38;
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .topbar {
+        border-bottom-color: var(--line);
+      }
+      html[data-theme="dark"] .heading h1,
+      html[data-theme="dark"] .card h3,
+      html[data-theme="dark"] .tablehead h3,
+      html[data-theme="dark"] .modalhead h2,
+      html[data-theme="dark"] .unit-summary-value,
+      html[data-theme="dark"] .field label,
+      html[data-theme="dark"] .product-row-heading h4,
+      html[data-theme="dark"] .supplier-debt-row-header h4 {
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .kpis > .card {
+        border-color: rgba(152, 213, 238, 0.18);
+        background: linear-gradient(125deg, var(--bg-navy), var(--blue-ocean));
+        color: #fff;
+      }
+      html[data-theme="dark"] .kpis.page[data-page="inicio"] > .card:nth-child(7) {
+        background: linear-gradient(
+          125deg,
+          var(--blue-primary),
+          var(--blue-bright)
+        );
+      }
+      html[data-theme="dark"] .unit-summary-card {
+        border-color: var(--line);
+        background: #0c2a38;
+      }
+      html[data-theme="dark"] .unit-summary-card:hover,
+      html[data-theme="dark"] tbody tr:hover {
+        background: #103546;
+      }
+      html[data-theme="dark"] .fill,
+      html[data-theme="dark"] #lossBars .loss-fill {
+        background: linear-gradient(90deg, var(--blue-primary), var(--blue-bright));
+      }
+      html[data-theme="dark"] .track,
+      html[data-theme="dark"] th {
+        background: #0a3c55;
+      }
+      html[data-theme="dark"] th {
+        color: #eaf8fd;
+      }
+      html[data-theme="dark"] td,
+      html[data-theme="dark"] .legend,
+      html[data-theme="dark"] .field label {
+        border-color: var(--line);
+        color: #c7dce5;
+      }
+      html[data-theme="dark"] .supplier-debt-row,
+      html[data-theme="dark"] .product-row {
+        border-color: var(--line);
+        background: #102f3d;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      }
+      html[data-theme="dark"] .supplier-debt-row:hover,
+      html[data-theme="dark"] .product-row:hover {
+        border-color: var(--blue-bright);
+        background: #123849;
+      }
+      html[data-theme="dark"] .tag.blue,
+      html[data-theme="dark"] .user-role {
+        border-color: #275b70;
+        background: #123849;
+        color: var(--blue-soft);
+      }
+      html[data-theme="dark"] #stage {
+        border-color: var(--line);
+        background:
+          radial-gradient(ellipse at 92% 10%, rgba(79, 179, 218, 0.12), transparent 32%),
+          #0c2a38;
+      }
+      html[data-theme="dark"] .donut:after {
+        background: #0c2a38;
+      }
+      html[data-theme="dark"] #login {
+        background:
+          radial-gradient(
+            ellipse at 12% 8%,
+            rgba(79, 179, 218, 0.2),
+            transparent 34%
+          ),
+          linear-gradient(135deg, #071b25, #0a3c55);
+      }
+      html[data-theme="dark"] #login .login-layout {
+        border-color: #244553;
+        background: #0c2a38;
+      }
+      html[data-theme="dark"] #login .login-heading h1,
+      html[data-theme="dark"] #login .login-form-panel h2 {
+        color: var(--ink);
+      }
+      html[data-theme="dark"] #login .login-heading p,
+      html[data-theme="dark"] #login .login-eyebrow,
+      html[data-theme="dark"] #login .login-password-toggle,
+      html[data-theme="dark"] #login .login-reset {
+        color: var(--blue-soft);
+      }
+      html[data-theme="dark"] #login .login-intro,
+      html[data-theme="dark"] #login .field label {
+        color: #b6ccd5;
+      }
+      html[data-theme="dark"] #login .field input {
+        border-color: var(--line);
+        background: #071b25;
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .topbar-brandmarks img {
+        border-color: var(--line);
+        background: #fff;
+      }
+      html[data-theme="dark"] .topbar-brandmarks img + img {
+        background: var(--bg-deep);
+      }
+      @media (max-width: 1050px) {
+        .sidebar {
+          width: 205px;
+        }
+      }
+      @media (max-width: 720px) {
+        .sidebar {
+          width: 100%;
+          padding: 11px 12px;
+          background: var(--bg-deep);
+        }
+        .nav {
+          gap: 4px;
+          padding-bottom: 3px;
+          scrollbar-color: var(--blue-ocean) var(--bg-deep);
+        }
+        .nav a {
+          padding: 9px 11px;
+        }
+        .topbar {
+          height: 56px;
+        }
+        .content {
+          padding: 20px 14px;
+        }
+        .kpis > .card {
+          padding: 14px;
+        }
+        .unit-summary-card {
+          min-height: 132px;
+        }
+        .filters :is(select, input) {
+          flex: 1 1 145px;
+          min-width: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
         }
       }
     </style>
