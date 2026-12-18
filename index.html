@@ -18,6 +18,13 @@
         --blue-bright: #4fb3da;
         --blue-soft: #98d5ee;
         --bg-ice: #e1f2fa;
+        --surface-input: #f2f8fc;
+        --success-bg: #e6f7ee;
+        --success-text: #0f6e42;
+        --success-border: #9adbb8;
+        --danger-bg: #fdecec;
+        --danger-text: #b42318;
+        --danger-border: #f5b7b1;
         --navy: var(--bg-deep);
         --navy2: var(--bg-navy);
         --blue: var(--blue-primary);
@@ -2161,6 +2168,278 @@
           flex: 1 1 145px;
           min-width: 0;
         }
+      }
+      .app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+      .app select,
+      .app textarea,
+      #login .login-field input {
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1.5px solid var(--blue-soft);
+        border-radius: 8px;
+        background: var(--surface-input);
+        color: var(--bg-deep);
+        font: inherit;
+        font-size: 13px;
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease,
+          background-color 150ms ease;
+      }
+      #login .login-field input {
+        min-height: 50px;
+        padding: 11px 15px 11px 50px;
+        border-radius: 12px;
+      }
+      .app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):hover,
+      .app select:hover,
+      .app textarea:hover,
+      #login .login-field input:hover {
+        border-color: var(--blue-primary);
+      }
+      .app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):focus,
+      .app select:focus,
+      .app textarea:focus,
+      #login .login-field input:focus {
+        border-color: var(--blue-primary);
+        outline: 0;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(23, 134, 180, 0.22);
+      }
+      .app input::placeholder,
+      .app textarea::placeholder,
+      #login .login-field input::placeholder {
+        color: #5a7a8c;
+        opacity: 1;
+      }
+      .app label,
+      #login .field label {
+        color: var(--bg-navy);
+        font-weight: 600;
+      }
+      .card {
+        border: 1px solid #c6e3f0;
+        box-shadow: 0 4px 14px rgba(4, 32, 46, 0.06);
+      }
+      .card > h3:first-child {
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--bg-ice);
+      }
+      .tablehead {
+        border-bottom-color: #c6e3f0;
+      }
+      .supplier-debt-summary > .card:first-child {
+        border-left: 4px solid var(--blue-bright);
+        background: linear-gradient(125deg, var(--bg-navy), var(--blue-ocean));
+        color: #fff;
+      }
+      .supplier-debt-summary > .card:first-child .kpi-top,
+      .supplier-debt-summary > .card:first-child .sub {
+        color: rgba(255, 255, 255, 0.82);
+      }
+      .supplier-debt-summary > .card:first-child .supplier-debt-total {
+        color: #fff;
+      }
+      .supplier-debt-status.paid {
+        border-color: var(--success-border);
+        background: var(--success-bg);
+        color: var(--success-text);
+      }
+      .tag.red {
+        border: 1px solid var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      .empty,
+      .product-empty,
+      .supplier-debt-empty,
+      #stockList > .sub,
+      #stockMovementList > .sub {
+        border: 1px dashed var(--blue-soft);
+        border-radius: 9px;
+        background: var(--surface-input);
+        color: #4f6d7e;
+        padding: 24px 16px;
+        text-align: center;
+      }
+      #stockList > .sub,
+      #stockMovementList > .sub {
+        margin: 0;
+      }
+      .supplier-debt-row,
+      .product-row {
+        border-color: #c6e3f0;
+        background: var(--surface-input);
+      }
+      .btn {
+        width: auto;
+        min-height: 38px;
+        border: 1px solid #98d5ee;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--bg-navy);
+        font-weight: 600;
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          color 160ms ease,
+          transform 160ms ease;
+      }
+      .btn.primary,
+      #login .login-submit {
+        border-color: var(--blue-ocean);
+        background:
+          linear-gradient(rgba(4, 32, 46, 0.12), rgba(4, 32, 46, 0.12)),
+          linear-gradient(110deg, var(--blue-primary), var(--blue-ocean));
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(15, 94, 131, 0.24);
+        font-weight: 600;
+      }
+      .btn.primary:hover,
+      #login .login-submit:hover {
+        border-color: var(--blue-primary);
+        background: linear-gradient(110deg, var(--blue-bright), #1c91c0);
+        color: var(--bg-deep);
+        box-shadow: 0 7px 16px rgba(15, 94, 131, 0.28);
+        transform: translateY(-1px);
+      }
+      .btn:not(.primary):hover {
+        border-color: var(--blue-primary);
+        background: var(--bg-ice);
+        color: var(--bg-deep);
+        box-shadow: 0 4px 10px rgba(15, 94, 131, 0.12);
+      }
+      .btn:not(:disabled):active,
+      .edit:not(:disabled):active {
+        transform: translateY(0);
+      }
+      .formgrid > .btn {
+        justify-self: start;
+      }
+      #login .login-submit {
+        width: auto;
+        min-width: 150px;
+        justify-self: start;
+        border-radius: 8px;
+      }
+      .edit {
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 1px solid var(--blue-soft);
+        border-radius: 7px;
+        background: var(--surface-input);
+        color: var(--blue-ocean);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        transition:
+          background 150ms ease,
+          border-color 150ms ease,
+          color 150ms ease,
+          transform 150ms ease;
+      }
+      .edit:hover {
+        border-color: var(--blue-primary);
+        background: var(--bg-ice);
+        color: var(--bg-deep);
+        text-decoration: none;
+        transform: translateY(-1px);
+      }
+      .edit.product-delete,
+      .edit.supplier-debt-delete,
+      .edit[style*="#d45b62"] {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text) !important;
+      }
+      .edit.product-delete:hover,
+      .edit.supplier-debt-delete:hover,
+      .edit[style*="#d45b62"]:hover {
+        border-color: var(--danger-text);
+        background: #fbdcdc;
+        color: var(--danger-text) !important;
+      }
+      button:disabled,
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+      }
+      [data-theme="dark"] {
+        --surface-input: #102f3d;
+        --success-bg: #123e32;
+        --success-text: #a6e5c1;
+        --success-border: #367c5a;
+        --danger-bg: #482628;
+        --danger-text: #ffc1bb;
+        --danger-border: #8e4544;
+      }
+      html[data-theme="dark"] .app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+      html[data-theme="dark"] .app select,
+      html[data-theme="dark"] .app textarea,
+      html[data-theme="dark"] #login .login-field input {
+        border-color: #456b7a;
+        background: var(--surface-input);
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .app input::placeholder,
+      html[data-theme="dark"] .app textarea::placeholder,
+      html[data-theme="dark"] #login .login-field input::placeholder {
+        color: #a7c3ce;
+      }
+      html[data-theme="dark"] .app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):focus,
+      html[data-theme="dark"] .app select:focus,
+      html[data-theme="dark"] .app textarea:focus,
+      html[data-theme="dark"] #login .login-field input:focus {
+        border-color: var(--blue-bright);
+        background: #0c2a38;
+        box-shadow: 0 0 0 3px rgba(79, 179, 218, 0.25);
+      }
+      html[data-theme="dark"] .app label,
+      html[data-theme="dark"] #login .field label {
+        color: #c7dce5;
+      }
+      html[data-theme="dark"] .card {
+        border-color: var(--line);
+        box-shadow: var(--shadow);
+      }
+      html[data-theme="dark"] .card > h3:first-child,
+      html[data-theme="dark"] .tablehead {
+        border-bottom-color: var(--line);
+      }
+      html[data-theme="dark"] .empty,
+      html[data-theme="dark"] .product-empty,
+      html[data-theme="dark"] .supplier-debt-empty,
+      html[data-theme="dark"] #stockList > .sub,
+      html[data-theme="dark"] #stockMovementList > .sub {
+        border-color: #456b7a;
+        background: var(--surface-input);
+        color: #b6ccd5;
+      }
+      html[data-theme="dark"] .supplier-debt-row,
+      html[data-theme="dark"] .product-row {
+        border-color: var(--line);
+        background: #102f3d;
+      }
+      html[data-theme="dark"] .edit {
+        border-color: #456b7a;
+        background: #102f3d;
+        color: var(--blue-soft);
+      }
+      html[data-theme="dark"] .edit:hover {
+        border-color: var(--blue-bright);
+        background: #123849;
+        color: #fff;
+      }
+      html[data-theme="dark"] .edit.product-delete,
+      html[data-theme="dark"] .edit.supplier-debt-delete,
+      html[data-theme="dark"] .edit[style*="#d45b62"] {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text) !important;
       }
       @media (prefers-reduced-motion: reduce) {
         *,
