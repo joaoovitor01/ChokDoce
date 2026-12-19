@@ -2441,6 +2441,954 @@
         background: var(--danger-bg);
         color: var(--danger-text) !important;
       }
+      .audit-log-card {
+        padding: 18px;
+      }
+      .audit-log-card > h3:first-child {
+        margin-bottom: 8px;
+      }
+      .audit-filters {
+        display: grid;
+        grid-template-columns:
+          minmax(190px, 1.8fr) repeat(3, minmax(120px, 1fr))
+          repeat(2, minmax(125px, 1.1fr)) auto;
+        align-items: end;
+        gap: 10px;
+      }
+      .audit-filters #auditSearch {
+        min-width: 0;
+      }
+      .audit-filters .btn {
+        justify-self: start;
+        white-space: nowrap;
+      }
+      .audit-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 4px 0 12px;
+        padding: 10px 12px;
+        border: 1px solid #c6e3f0;
+        border-radius: 8px;
+        background: var(--surface-input);
+        color: #4f6d7e;
+        font-size: 13px;
+      }
+      .audit-status[hidden] {
+        display: none;
+      }
+      .audit-status.is-error {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      .audit-empty {
+        margin: 0;
+        padding: 28px 16px;
+        border: 1px dashed var(--blue-soft);
+        border-radius: 8px;
+        background: var(--surface-input);
+        color: #4f6d7e;
+        text-align: center;
+      }
+      .audit-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 18px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #c6e3f0;
+      }
+      .audit-pagination-summary {
+        color: var(--bg-navy);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .audit-page-size,
+      .audit-pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .audit-page-size label,
+      .audit-pagination-controls span {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .audit-pagination select {
+        width: 76px;
+        min-width: 76px;
+        min-height: 36px;
+        padding: 6px 9px;
+      }
+      .audit-pagination .btn {
+        min-height: 34px;
+        padding: 7px 10px;
+      }
+      .audit-pagination .btn:disabled {
+        box-shadow: none;
+        transform: none;
+      }
+      html[data-theme="dark"] .audit-status,
+      html[data-theme="dark"] .audit-empty {
+        border-color: #456b7a;
+        background: var(--surface-input);
+        color: #b6ccd5;
+      }
+      html[data-theme="dark"] .audit-status.is-error {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      html[data-theme="dark"] .audit-pagination {
+        border-top-color: var(--line);
+      }
+      html[data-theme="dark"] .audit-pagination-summary,
+      html[data-theme="dark"] .audit-page-size label,
+      html[data-theme="dark"] .audit-pagination-controls span {
+        color: #c7dce5;
+      }
+      @media (max-width: 1100px) {
+        .audit-filters {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .audit-filters #auditSearch {
+          grid-column: span 2;
+        }
+      }
+      @media (max-width: 720px) {
+        .audit-filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .audit-filters #auditSearch {
+          grid-column: 1 / -1;
+        }
+        .audit-pagination {
+          justify-content: flex-start;
+        }
+        .audit-pagination-summary {
+          flex-basis: 100%;
+        }
+        .audit-pagination-controls {
+          margin-left: auto;
+        }
+      }
+      @media (max-width: 420px) {
+        .audit-filters {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .audit-filters #auditSearch {
+          grid-column: auto;
+        }
+        .audit-pagination-controls {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .audit-pagination-controls .btn {
+          padding: 7px 8px;
+        }
+      }
+      .topbar-brandmarks {
+        display: none;
+      }
+      .topbar {
+        gap: 16px;
+      }
+      .user {
+        margin-left: auto;
+      }
+      .icon-btn {
+        width: 38px;
+        min-width: 38px;
+        height: 38px;
+        padding: 0;
+        display: inline-grid;
+        place-items: center;
+        font-size: 17px;
+      }
+      .heading {
+        align-items: center;
+      }
+      .heading > div:first-child {
+        min-width: 0;
+      }
+      .heading .actions {
+        flex: 0 0 auto;
+        justify-content: flex-end;
+        align-items: center;
+      }
+      .data-actions-menu {
+        position: relative;
+      }
+      .data-actions-menu > summary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        list-style: none;
+      }
+      .data-actions-menu > summary::-webkit-details-marker {
+        display: none;
+      }
+      .data-actions-menu > summary::marker {
+        content: "";
+      }
+      .data-actions-panel {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% + 7px);
+        right: 0;
+        display: grid;
+        min-width: 190px;
+        padding: 6px;
+        border: 1px solid var(--blue-soft);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 12px 30px rgba(4, 32, 46, 0.16);
+      }
+      .data-action-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        border: 0;
+        border-radius: 7px;
+        padding: 10px 11px;
+        background: transparent;
+        color: var(--bg-navy);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .data-action-item:hover,
+      .data-action-item:focus-visible {
+        background: var(--bg-ice);
+        color: var(--bg-deep);
+      }
+      .data-action-item span {
+        width: 18px;
+        color: var(--blue-primary);
+        font-weight: 700;
+        text-align: center;
+      }
+      .backup-card {
+        margin-top: 16px;
+        border-top: 3px solid var(--blue-bright);
+      }
+      .backup-card .actions {
+        justify-content: flex-start;
+      }
+      .loss-legacy-details > summary {
+        width: fit-content;
+        margin: 4px 0;
+        padding: 6px 0;
+        color: var(--blue-primary);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .loss-legacy-details[open] > summary {
+        margin-bottom: 10px;
+      }
+      .loss-global-filters {
+        align-items: center;
+        padding: 14px;
+        border: 1px solid #c6e3f0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(4, 32, 46, 0.05);
+      }
+      .loss-global-filters select,
+      .loss-global-filters input {
+        flex: 1 1 145px;
+        min-width: 130px;
+      }
+      .loss-dashboard {
+        display: grid;
+        gap: 17px;
+      }
+      .loss-section-heading,
+      .loss-card-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .loss-section-heading {
+        align-items: center;
+        margin-bottom: 0;
+      }
+      .loss-section-heading h2 {
+        margin: 0 0 4px;
+        color: var(--bg-deep);
+        font-size: 19px;
+      }
+      .loss-section-heading .sub,
+      .loss-card-heading .sub {
+        margin: 0;
+      }
+      .loss-unit-badge {
+        max-width: 45%;
+        padding: 7px 10px;
+        border: 1px solid #c6e7f2;
+        border-radius: 999px;
+        background: var(--bg-ice);
+        color: var(--blue-ocean);
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .loss-analysis-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+        gap: 15px;
+        align-items: stretch;
+      }
+      .loss-analysis-grid > .card,
+      .loss-intelligence-grid > .card {
+        min-width: 0;
+      }
+      .loss-financial-card {
+        border-color: var(--blue-ocean);
+        background: linear-gradient(135deg, var(--bg-navy), var(--blue-ocean));
+        color: #fff;
+      }
+      .loss-financial-card h3,
+      .loss-financial-card .loss-eyebrow,
+      .loss-financial-card .loss-comparison-period {
+        color: #fff;
+      }
+      .loss-financial-card .kpi-icon {
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(79, 179, 218, 0.2);
+        color: var(--blue-soft);
+      }
+      .loss-eyebrow {
+        display: block;
+        margin-bottom: 4px;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .loss-financial-card .loss-card-heading h3 {
+        margin: 0;
+        color: #fff;
+        font-size: 17px;
+      }
+      .loss-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin: 18px 0 12px;
+      }
+      .loss-stat {
+        min-width: 0;
+        padding: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .loss-stat-label {
+        display: block;
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 10px;
+      }
+      .loss-stat-value {
+        display: block;
+        margin-top: 4px;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+      }
+      .loss-comparison-period {
+        min-height: 20px;
+        margin: 5px 0 10px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .loss-comparison-period.is-up {
+        color: #ffd3d0;
+      }
+      .loss-comparison-period.is-down {
+        color: #b7f1cf;
+      }
+      .loss-goal-status {
+        padding: 9px 10px;
+        border: 1px dashed rgba(255, 255, 255, 0.45);
+        border-radius: 8px;
+        background: rgba(4, 32, 46, 0.18);
+        color: #eaf8fd;
+        font-size: 11px;
+      }
+      .loss-products-card,
+      .loss-reasons-card {
+        display: flex;
+        flex-direction: column;
+      }
+      .loss-products-card > .sub,
+      .loss-reasons-card > .sub {
+        margin-top: 4px;
+      }
+      .loss-compact-table {
+        min-width: 0;
+      }
+      .loss-compact-table th,
+      .loss-compact-table td {
+        padding: 9px 8px;
+        white-space: normal;
+      }
+      .loss-compact-table th {
+        font-size: 9px;
+      }
+      .loss-share {
+        color: var(--blue-ocean);
+        font-weight: 700;
+      }
+      .loss-products-toggle {
+        align-self: flex-start;
+        margin-top: 10px;
+      }
+      .loss-reason-wrap {
+        align-items: flex-start;
+        min-height: 120px;
+        gap: 14px;
+      }
+      .loss-reason-donut {
+        width: 102px;
+        height: 102px;
+      }
+      .loss-reason-donut::after {
+        inset: 20px;
+      }
+      .loss-reason-legend {
+        max-height: 145px;
+        min-width: 0;
+        overflow: auto;
+        gap: 7px;
+      }
+      .loss-reason-legend .loss-reason-entry {
+        display: grid;
+        grid-template-columns: 9px minmax(0, 1fr);
+        gap: 2px 7px;
+        align-items: center;
+      }
+      .loss-reason-entry .dot {
+        grid-row: span 2;
+      }
+      .loss-reason-entry small {
+        color: var(--muted);
+      }
+      .loss-supplier-leader {
+        margin-top: auto;
+        padding: 10px 11px;
+        border: 1px solid #cfe4ed;
+        border-radius: 9px;
+        background: #f5fbfe;
+        color: var(--bg-navy);
+        font-size: 11px;
+      }
+      .loss-supplier-leader strong {
+        color: var(--bg-deep);
+      }
+      .loss-comparison-card {
+        padding: 18px;
+      }
+      .loss-comparison-card .loss-section-heading {
+        margin-bottom: 15px;
+      }
+      .loss-comparison-total {
+        color: var(--bg-navy);
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+      }
+      .loss-unit-comparison {
+        display: grid;
+        gap: 8px;
+      }
+      .loss-unit-row {
+        display: grid;
+        grid-template-columns: minmax(120px, 1.2fr) minmax(80px, 2fr) minmax(94px, auto) minmax(70px, auto) minmax(58px, auto) auto;
+        gap: 11px;
+        align-items: center;
+        padding: 9px 10px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        transition: background 130ms ease, border-color 130ms ease;
+      }
+      .loss-unit-row:hover,
+      .loss-unit-row.is-selected {
+        border-color: var(--blue-soft);
+        background: var(--bg-ice);
+      }
+      .loss-unit-row.is-top .loss-unit-name {
+        color: var(--blue-ocean);
+        font-weight: 800;
+      }
+      .loss-unit-name {
+        min-width: 0;
+        color: var(--bg-navy);
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .loss-unit-metrics {
+        color: var(--muted);
+        font-size: 10px;
+        white-space: nowrap;
+      }
+      .loss-unit-value {
+        color: var(--bg-deep);
+        font-size: 12px;
+        font-weight: 750;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .loss-unit-share {
+        color: var(--muted);
+        font-size: 11px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .loss-unit-track {
+        height: 8px;
+      }
+      .loss-unit-select {
+        border: 0;
+        padding: 5px 7px;
+        background: transparent;
+        color: var(--blue-primary);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .loss-unit-select:hover {
+        color: var(--blue-ocean);
+        text-decoration: underline;
+      }
+      .loss-intelligence-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(220px, 0.8fr);
+        gap: 15px;
+        align-items: stretch;
+      }
+      .loss-grouping {
+        display: grid;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 650;
+      }
+      .loss-grouping select {
+        min-width: 105px;
+        min-height: 35px;
+        padding: 6px 9px;
+      }
+      .loss-trend-chart {
+        min-height: 190px;
+        margin-top: 10px;
+      }
+      .loss-trend-chart svg {
+        display: block;
+        width: 100%;
+        height: 190px;
+        overflow: visible;
+      }
+      .loss-trend-gridline {
+        stroke: #dcecf2;
+        stroke-width: 1;
+      }
+      .loss-trend-line {
+        fill: none;
+        stroke: var(--blue-primary);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .loss-trend-point {
+        fill: var(--blue-bright);
+        stroke: #fff;
+        stroke-width: 2;
+      }
+      .loss-trend-label {
+        fill: var(--muted);
+        font-size: 10px;
+      }
+      .loss-trend-summary {
+        margin: 7px 0 0;
+      }
+      .loss-ranking-table {
+        min-width: 0;
+      }
+      .loss-limit-notice {
+        margin-top: 12px;
+        padding: 13px;
+        border: 1px dashed var(--blue-soft);
+        border-radius: 9px;
+        background: var(--surface-input);
+        color: var(--bg-navy);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .loss-empty {
+        margin: 0;
+        padding: 16px 10px;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+      .loss-history-heading {
+        align-items: flex-start;
+      }
+      .loss-history-heading .sub {
+        margin: 5px 0 0;
+      }
+      .loss-history-filters {
+        display: grid;
+        grid-template-columns: minmax(180px, 1.5fr) repeat(3, minmax(140px, 1fr)) auto;
+        padding: 14px 18px 0;
+      }
+      .loss-history-filters input,
+      .loss-history-filters select {
+        min-width: 0;
+        width: 100%;
+      }
+      .loss-history-filters .btn {
+        min-height: 42px;
+      }
+      .loss-history-status {
+        margin: 0 18px 12px;
+        padding: 11px 12px;
+        border: 1px dashed var(--blue-soft);
+        border-radius: 8px;
+        background: var(--surface-input);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .loss-history-status.is-error {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      .loss-history-table {
+        min-width: 1020px;
+      }
+      .loss-history-table td:last-child {
+        white-space: nowrap;
+      }
+      .loss-history-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .loss-history-actions .edit {
+        font-size: 11px;
+      }
+      .loss-history-pagination {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        padding: 13px 18px;
+        border-top: 1px solid #d7eaf1;
+      }
+      .loss-history-pagination-summary {
+        margin-right: auto;
+        color: var(--bg-navy);
+        font-size: 11px;
+        font-weight: 650;
+      }
+      .loss-history-pagination label,
+      .loss-history-page-controls span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .loss-history-pagination select {
+        width: 70px;
+        min-width: 70px;
+        min-height: 35px;
+        padding: 6px 8px;
+      }
+      .loss-history-page-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .loss-history-page-controls .btn {
+        min-height: 34px;
+        padding: 6px 9px;
+      }
+      .loss-detail-dialog {
+        width: min(620px, calc(100% - 28px));
+        max-height: min(82vh, 760px);
+        padding: 0;
+        overflow: auto;
+        border: 1px solid #c6e3f0;
+        border-radius: 16px;
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 24px 70px rgba(4, 32, 46, 0.25);
+      }
+      .loss-detail-dialog::backdrop {
+        background: rgba(4, 32, 46, 0.68);
+        backdrop-filter: blur(3px);
+      }
+      .loss-detail-dialog .modalhead {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      .loss-detail-dialog .modalhead h2 {
+        margin: 0;
+        color: var(--bg-deep);
+        font-size: 17px;
+      }
+      .loss-detail-content {
+        padding: 18px 20px;
+      }
+      .loss-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .loss-detail-item {
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid #d7eaf1;
+        border-radius: 9px;
+        background: var(--surface-input);
+      }
+      .loss-detail-item small {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .loss-detail-item strong {
+        color: var(--bg-deep);
+        overflow-wrap: anywhere;
+      }
+      .loss-detail-notes {
+        grid-column: 1 / -1;
+      }
+      .loss-detail-dialog .modalactions {
+        padding: 0 20px 18px;
+      }
+      html[data-theme="dark"] .data-actions-panel,
+      html[data-theme="dark"] .loss-detail-dialog,
+      html[data-theme="dark"] .loss-detail-dialog .modalhead {
+        border-color: var(--line);
+        background: #0c2a38;
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .data-action-item {
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .data-action-item:hover,
+      html[data-theme="dark"] .data-action-item:focus-visible {
+        background: #103546;
+        color: #fff;
+      }
+      html[data-theme="dark"] .loss-section-heading h2,
+      html[data-theme="dark"] .loss-unit-name,
+      html[data-theme="dark"] .loss-unit-value,
+      html[data-theme="dark"] .loss-supplier-leader strong,
+      html[data-theme="dark"] .loss-detail-dialog .modalhead h2,
+      html[data-theme="dark"] .loss-detail-item strong {
+        color: var(--ink);
+      }
+      html[data-theme="dark"] .loss-unit-badge,
+      html[data-theme="dark"] .loss-supplier-leader,
+      html[data-theme="dark"] .loss-limit-notice,
+      html[data-theme="dark"] .loss-history-status,
+      html[data-theme="dark"] .loss-detail-item {
+        border-color: var(--line);
+        background: #102f3d;
+        color: #c7dce5;
+      }
+      html[data-theme="dark"] .loss-financial-card {
+        border-color: var(--blue-ocean);
+        background: linear-gradient(135deg, var(--bg-navy), var(--blue-ocean));
+        color: #fff;
+      }
+      html[data-theme="dark"] .loss-financial-card h3,
+      html[data-theme="dark"] .loss-financial-card .loss-eyebrow,
+      html[data-theme="dark"] .loss-financial-card .loss-comparison-period,
+      html[data-theme="dark"] .loss-financial-card .loss-stat-value {
+        color: #fff;
+      }
+      html[data-theme="dark"] .loss-comparison-total,
+      html[data-theme="dark"] .loss-history-pagination-summary,
+      html[data-theme="dark"] .loss-share {
+        color: #c7dce5;
+      }
+      html[data-theme="dark"] .loss-history-status.is-error {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      html[data-theme="dark"] .loss-unit-row:hover,
+      html[data-theme="dark"] .loss-unit-row.is-selected {
+        border-color: var(--blue-ocean);
+        background: #103546;
+      }
+      html[data-theme="dark"] .loss-history-pagination {
+        border-top-color: var(--line);
+      }
+      html[data-theme="dark"] .loss-empty {
+        color: #b6ccd5;
+      }
+      html[data-theme="dark"] .loss-trend-gridline {
+        stroke: #244553;
+      }
+      html[data-theme="dark"] .loss-trend-point {
+        stroke: #0c2a38;
+      }
+      @media (max-width: 1180px) {
+        .loss-analysis-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .loss-financial-card {
+          grid-column: span 2;
+        }
+        .loss-intelligence-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .loss-limit-card {
+          grid-column: span 2;
+        }
+        .loss-history-filters {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 760px) {
+        .topbar {
+          padding: 0 14px;
+        }
+        .topbar .crumb {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .heading .actions {
+          justify-content: flex-start;
+          width: 100%;
+        }
+        .loss-analysis-grid,
+        .loss-intelligence-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .loss-financial-card,
+        .loss-limit-card {
+          grid-column: auto;
+        }
+        .loss-unit-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 7px 10px;
+        }
+        .loss-unit-track {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+        .loss-unit-value {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .loss-unit-metrics,
+        .loss-unit-share {
+          grid-row: 3;
+        }
+        .loss-unit-select {
+          grid-column: 2;
+          grid-row: 3;
+          justify-self: end;
+        }
+        .loss-history-filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 12px 12px 0;
+        }
+        .loss-history-filters #lossHistorySearch {
+          grid-column: 1 / -1;
+        }
+        .loss-history-heading {
+          padding: 14px 12px;
+        }
+        .loss-history-pagination {
+          padding: 12px;
+        }
+      }
+      @media (max-width: 460px) {
+        .heading .actions {
+          gap: 7px;
+        }
+        .heading .actions > .btn,
+        .heading .actions .data-actions-menu > summary {
+          padding: 8px 9px;
+          font-size: 11px;
+        }
+        .loss-global-filters {
+          padding: 10px;
+        }
+        .loss-global-filters select,
+        .loss-global-filters input {
+          flex-basis: calc(50% - 6px);
+        }
+        .loss-section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .loss-unit-badge {
+          max-width: 100%;
+        }
+        .loss-stat-value {
+          font-size: 16px;
+        }
+        .loss-reason-wrap {
+          flex-direction: column;
+          align-items: center;
+        }
+        .loss-reason-legend {
+          width: 100%;
+          max-height: 120px;
+        }
+        .loss-history-filters {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .loss-history-filters #lossHistorySearch {
+          grid-column: auto;
+        }
+        .loss-history-pagination {
+          gap: 9px;
+        }
+        .loss-history-pagination-summary {
+          flex-basis: 100%;
+        }
+        .loss-history-page-controls {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .loss-detail-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .loss-detail-notes {
+          grid-column: auto;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -2742,9 +3690,22 @@
             <img id="topLogoGrupo" alt="Grupo Arantes" />
           </a>
           <div class="user">
-            <button class="btn" id="themeBtn" data-write-roles="administrador" onclick="toggleTheme()"></button
-            ><button class="btn" onclick="fs(document.documentElement)">
-              ⛶ Tela cheia
+            <button
+              class="btn icon-btn"
+              id="themeBtn"
+              data-write-roles="administrador"
+              title="Alternar tema"
+              aria-label="Alternar tema"
+              onclick="toggleTheme()"
+            ></button
+            ><button
+              class="btn icon-btn"
+              type="button"
+              title="Tela cheia"
+              aria-label="Alternar tela cheia"
+              onclick="fs(document.documentElement)"
+            >
+              ⛶
             </button>
             <details id="menu">
               <summary class="btn">
@@ -2771,31 +3732,45 @@
               </p>
             </div>
             <div class="actions">
-              <button
-                class="btn"
-                data-write-roles="gerente,administrador"
-                onclick="document.getElementById('fileImport').click()"
-              >
-                ↑ Importar CSV</button
-              ><button class="btn" onclick="exportCSV()">
-                ↓ Exportar dados</button
-              ><button class="btn primary" data-write-roles="gerente,administrador" onclick="openModal()">
+              <button class="btn primary" data-write-roles="gerente,administrador" onclick="openModal()">
                 ＋ Nova ocorrência</button
-              ><button class="btn" data-write-roles="administrador" onclick="backup()">Backup completo</button
-              ><button class="btn" data-write-roles="administrador" onclick="$('fileRestore').click()">
-                Restaurar backup</button
-              ><input
-                id="fileRestore"
-                type="file"
-                accept=".json"
-                hidden
-                onchange="restore(event)"
-              /><input
+              ><details class="data-actions-menu" id="dataActionsMenu">
+                <summary class="btn" aria-label="Abrir ações de dados">
+                  Ações de dados <span aria-hidden="true">▾</span>
+                </summary>
+                <div class="data-actions-panel" role="group" aria-label="Ações de dados">
+                  <button
+                    class="data-action-item"
+                    type="button"
+                    data-close-data-actions
+                    data-write-roles="gerente,administrador"
+                    onclick="document.getElementById('fileImport').click()"
+                  >
+                    <span aria-hidden="true">↑</span> Importar CSV
+                  </button>
+                  <button
+                    class="data-action-item"
+                    type="button"
+                    data-close-data-actions
+                    onclick="exportCSV()"
+                  >
+                    <span aria-hidden="true">↓</span> Exportar dados
+                  </button>
+                </div>
+              </details>
+              <input
                 id="fileImport"
                 type="file"
                 accept=".csv,text/csv"
                 hidden
                 onchange="importCSV(event)"
+              />
+              <input
+                id="fileRestore"
+                type="file"
+                accept=".json"
+                hidden
+                onchange="restore(event)"
               />
             </div>
           </div>
@@ -2882,7 +3857,15 @@
               <div class="bars" id="supplierBars"></div>
             </div>
           </section>
-          <div class="filters">
+          <div class="filters loss-global-filters">
+            <select id="fPeriod" aria-label="Período" onchange="applyLossPeriod()">
+              <option value="all">Todo o período</option>
+              <option value="today">Hoje</option>
+              <option value="week">Esta semana</option>
+              <option value="month">Este mês</option>
+              <option value="year">Este ano</option>
+              <option value="custom">Intervalo personalizado</option>
+            </select>
             <select
               id="fWeek"
               onchange="pickWeek()"
@@ -2897,12 +3880,12 @@
             ><input
               type="date"
               id="fStart"
-              onchange="render()"
+              onchange="setCustomLossPeriod()"
               aria-label="Data inicial"
             /><input
               type="date"
               id="fEnd"
-              onchange="render()"
+              onchange="setCustomLossPeriod()"
               aria-label="Data final"
             /><button class="btn" onclick="clearFilters()">
               Limpar filtros
@@ -3203,6 +4186,20 @@
                 <button class="btn primary">Salvar configurações</button>
               </form>
             </div>
+            <div class="card backup-card" data-write-roles="administrador">
+              <h3>Backup e Restauração</h3>
+              <p class="sub">
+                Gere uma cópia de segurança ou mescle um arquivo de backup com os dados existentes.
+              </p>
+              <div class="actions">
+                <button class="btn" type="button" data-write-roles="administrador" onclick="backup()">
+                  Backup completo
+                </button>
+                <button class="btn" type="button" data-write-roles="administrador" onclick="$('fileRestore').click()">
+                  Restaurar backup
+                </button>
+              </div>
+            </div>
           </section>
           <section class="page" data-page="auditoria">
             <section class="grid kpis">
@@ -3225,18 +4222,25 @@
             </section>
             <div class="card" style="margin-bottom: 16px">
               <h3>Filtros de auditoria</h3>
-              <div class="filters">
-                <select id="auditFilterUser" aria-label="Filtrar por usuário" onchange="renderAudit()">
+              <div class="filters audit-filters">
+                <input
+                  id="auditSearch"
+                  type="search"
+                  placeholder="Buscar usuário, descrição, módulo ou ação"
+                  aria-label="Buscar no histórico de atividades"
+                  oninput="queueAuditFilterRefresh()"
+                />
+                <select id="auditFilterUser" aria-label="Filtrar por usuário" onchange="applyAuditFilters()">
                   <option value="">Todos os usuários</option>
                 </select>
-                <select id="auditFilterModule" aria-label="Filtrar por módulo" onchange="renderAudit()">
+                <select id="auditFilterModule" aria-label="Filtrar por módulo" onchange="applyAuditFilters()">
                   <option value="">Todos os módulos</option>
                 </select>
-                <select id="auditFilterAction" aria-label="Filtrar por ação" onchange="renderAudit()">
+                <select id="auditFilterAction" aria-label="Filtrar por ação" onchange="applyAuditFilters()">
                   <option value="">Todas as ações</option>
                 </select>
-                <input id="auditFilterStart" type="date" aria-label="Data inicial" onchange="renderAudit()" />
-                <input id="auditFilterEnd" type="date" aria-label="Data final" onchange="renderAudit()" />
+                <input id="auditFilterStart" type="date" aria-label="Data inicial" onchange="applyAuditFilters()" />
+                <input id="auditFilterEnd" type="date" aria-label="Data final" onchange="applyAuditFilters()" />
                 <button class="btn" type="button" onclick="clearAuditFilters()">Limpar filtros</button>
               </div>
             </div>
@@ -3246,16 +4250,192 @@
               <h3 style="margin-top: 16px">Usuários ativos sem operação registrada</h3>
               <div id="auditNoActivityList" class="tablewrap"></div>
             </div>
-            <div class="card tablecard">
+            <div class="card tablecard audit-log-card">
               <h3>Histórico de atividades</h3>
               <p class="sub">Ações administrativas e alterações auditadas no sistema.</p>
+              <div id="auditLogStatus" class="audit-status" role="status" aria-live="polite" hidden>
+                <span id="auditLogStatusText"></span>
+                <button id="auditLogRetry" class="btn" type="button" onclick="renderAudit()" hidden>
+                  Tentar novamente
+                </button>
+              </div>
               <div id="auditLogList" class="tablewrap"></div>
+              <div class="audit-pagination">
+                <span id="auditPaginationSummary" class="audit-pagination-summary" aria-live="polite">
+                  Mostrando 0–0 de 0 registros
+                </span>
+                <div class="audit-page-size">
+                  <label for="auditPageSize">Registros por página</label>
+                  <select id="auditPageSize" onchange="changeAuditPageSize()">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                </div>
+                <div class="audit-pagination-controls" role="group" aria-label="Navegação do histórico">
+                  <button id="auditPreviousPage" class="btn" type="button" onclick="changeAuditPage(-1)" disabled>
+                    Anterior
+                  </button>
+                  <span id="auditPageIndicator" aria-live="polite">Página 1 de 1</span>
+                  <button id="auditNextPage" class="btn" type="button" onclick="changeAuditPage(1)" disabled>
+                    Próxima
+                  </button>
+                </div>
+              </div>
             </div>
             <div class="card tablecard" style="margin-top: 16px">
               <h3>Sessões de usuários</h3>
               <p class="sub">Sessões sem horário de saída podem corresponder a abas fechadas ou conexões interrompidas.</p>
               <div id="auditSessionList" class="tablewrap"></div>
             </div>
+          </section>
+          <section class="page loss-dashboard" data-page="relatorios">
+            <div class="loss-section-heading">
+              <div>
+                <h2>Análise Detalhada da Unidade</h2>
+                <p id="lossAnalysisDescription" class="sub">
+                  Indicadores calculados a partir das ocorrências e filtros atuais.
+                </p>
+              </div>
+              <span id="lossAnalysisUnitBadge" class="loss-unit-badge">Unidade selecionada</span>
+            </div>
+            <div class="loss-analysis-grid">
+              <article class="card loss-financial-card">
+                <div class="loss-card-heading">
+                  <div>
+                    <span class="loss-eyebrow">Unidade em análise</span>
+                    <h3 id="lossDetailUnitTitle">—</h3>
+                  </div>
+                  <span class="kpi-icon" aria-hidden="true">R$</span>
+                </div>
+                <div id="lossUnitStats" class="loss-stat-grid"></div>
+                <div id="lossComparisonPeriod" class="loss-comparison-period"></div>
+                <div id="lossUnitGoal" class="loss-goal-status" role="status"></div>
+              </article>
+              <article class="card loss-products-card">
+                <h3>Produtos com maior perda</h3>
+                <p class="sub">Ordenados pelo prejuízo financeiro da unidade em análise.</p>
+                <div id="lossTopProducts" class="tablewrap"></div>
+                <button
+                  id="lossProductsToggle"
+                  class="btn loss-products-toggle"
+                  type="button"
+                  onclick="toggleLossProducts()"
+                  hidden
+                >
+                  Ver todos
+                </button>
+              </article>
+              <article class="card loss-reasons-card">
+                <h3>Motivos e Fornecedores</h3>
+                <p class="sub">Distribuição financeira dos registros filtrados.</p>
+                <div class="donutwrap loss-reason-wrap">
+                  <div id="lossReasonDonut" class="donut loss-reason-donut" role="img" aria-label="Distribuição das perdas por motivo"></div>
+                  <div id="lossReasonLegend" class="legend loss-reason-legend"></div>
+                </div>
+                <div id="lossSupplierLeader" class="loss-supplier-leader"></div>
+              </article>
+            </div>
+
+            <section class="card loss-comparison-card">
+              <div class="loss-section-heading">
+                <div>
+                  <h3>Comparativo de Perdas por Unidade</h3>
+                  <p id="lossComparisonDescription" class="sub">
+                    Participação de cada unidade no total das seis unidades.
+                  </p>
+                </div>
+                <span id="lossComparisonTotal" class="loss-comparison-total"></span>
+              </div>
+              <div id="lossUnitComparison" class="loss-unit-comparison"></div>
+            </section>
+
+            <div class="loss-intelligence-grid">
+              <section class="card loss-trend-card">
+                <div class="loss-card-heading">
+                  <div>
+                    <h3>Evolução das perdas</h3>
+                    <p class="sub">Valores agrupados pelos registros existentes.</p>
+                  </div>
+                  <label class="loss-grouping">
+                    <span>Agrupar por</span>
+                    <select id="lossTrendGrouping" onchange="renderLossTrend()">
+                      <option value="day">Dia</option>
+                      <option value="week">Semana</option>
+                      <option value="month" selected>Mês</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="lossTrendChart" class="loss-trend-chart"></div>
+                <p id="lossTrendSummary" class="sub loss-trend-summary"></p>
+              </section>
+              <section class="card loss-ranking-card">
+                <h3>Ranking de produtos</h3>
+                <p class="sub">Cinco maiores prejuízos financeiros nos filtros atuais.</p>
+                <div id="lossGlobalRanking" class="tablewrap"></div>
+              </section>
+              <section class="card loss-limit-card">
+                <h3>Alertas de limites</h3>
+                <div id="lossLimitAlerts" class="loss-limit-notice" role="status">
+                  Os limites de perdas não estão configurados. Nenhum alerta percentual será estimado.
+                </div>
+              </section>
+            </div>
+
+            <section class="card tablecard loss-history-card">
+              <div class="tablehead loss-history-heading">
+                <div>
+                  <h3>Histórico Recente de Ocorrências</h3>
+                  <p class="sub">Consulte e abra os detalhes dos registros filtrados.</p>
+                </div>
+                <span id="lossHistoryCount" class="sub"></span>
+              </div>
+              <div class="filters loss-history-filters">
+                <input
+                  id="lossHistorySearch"
+                  type="search"
+                  placeholder="Buscar produto"
+                  aria-label="Pesquisar ocorrências por produto"
+                  oninput="applyLossHistoryFilters()"
+                />
+                <select id="lossHistoryReason" aria-label="Filtrar por motivo" onchange="applyLossHistoryFilters()">
+                  <option value="">Todos os motivos</option>
+                </select>
+                <select id="lossHistoryResponsible" aria-label="Filtrar por responsável" onchange="applyLossHistoryFilters()">
+                  <option value="">Todos os responsáveis</option>
+                </select>
+                <select id="lossHistorySort" aria-label="Ordenar ocorrências" onchange="applyLossHistoryFilters()">
+                  <option value="date-desc">Mais recentes</option>
+                  <option value="date-asc">Mais antigas</option>
+                  <option value="value-desc">Maior valor</option>
+                  <option value="value-asc">Menor valor</option>
+                </select>
+                <button class="btn" type="button" onclick="clearLossHistoryFilters()">
+                  Limpar pesquisa
+                </button>
+              </div>
+              <div id="lossHistoryStatus" class="loss-history-status" role="status" hidden></div>
+              <div id="lossHistoryTable" class="tablewrap"></div>
+              <div class="loss-history-pagination">
+                <span id="lossHistoryPaginationSummary" class="loss-history-pagination-summary"></span>
+                <label for="lossHistoryPageSize">Registros por página</label>
+                <select id="lossHistoryPageSize" onchange="changeLossHistoryPageSize()">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+                <div class="loss-history-page-controls" role="group" aria-label="Navegação do histórico de ocorrências">
+                  <button id="lossHistoryPrev" class="btn" type="button" onclick="changeLossHistoryPage(-1)" disabled>
+                    Anterior
+                  </button>
+                  <span id="lossHistoryPageIndicator" aria-live="polite">Página 1 de 1</span>
+                  <button id="lossHistoryNext" class="btn" type="button" onclick="changeLossHistoryPage(1)" disabled>
+                    Próxima
+                  </button>
+                </div>
+              </div>
+            </section>
           </section>
           <section class="page" data-page="relatorios">
             <div class="card" id="stage">
@@ -3295,11 +4475,14 @@
                 das ocorrências e respeitam os filtros ativos.
               </p>
             </div>
-            <div class="card tablecard" style="margin-top: 16px">
-              <h3 id="unitLossDetailTitle">Ocorrências por unidade</h3>
-              <p class="sub">Produtos, quantidades, motivos, descrições, responsáveis e datas.</p>
-              <div id="unitLossDetails" class="tablewrap"></div>
-            </div>
+            <details class="loss-legacy-details">
+              <summary>Consulta complementar completa por unidade</summary>
+              <div class="card tablecard" style="margin-top: 12px">
+                <h3 id="unitLossDetailTitle">Ocorrências por unidade</h3>
+                <p class="sub">Produtos, quantidades, motivos, descrições, responsáveis e datas.</p>
+                <div id="unitLossDetails" class="tablewrap"></div>
+              </div>
+            </details>
           </section>
           <section class="page" data-page="fornecedores">
             <div class="card supplier-data-status" id="supplierDataStatus" hidden>
@@ -3415,6 +4598,17 @@
         </div>
       </main>
     </div>
+    <dialog
+      id="lossDetailDialog"
+      class="loss-detail-dialog"
+      aria-labelledby="lossDetailTitle"
+    >
+      <div class="modalhead">
+        <h2 id="lossDetailTitle">Detalhes da ocorrência</h2>
+        <button class="x" type="button" aria-label="Fechar detalhes" onclick="closeLossDetails()">×</button>
+      </div>
+      <div id="lossDetailContent" class="loss-detail-content"></div>
+    </dialog>
     <div
       class="modalback"
       id="modalback"
@@ -3563,13 +4757,35 @@
         supplierAuthSubscription = null,
         supplierRealtimeChannel = null,
         productRealtimeChannel = null,
+        lossRealtimeChannel = null,
+        lossRealtimeRefreshTimer = null,
         productsLoaded = false,
         productsAuthorized = false,
         supplierDebtsLoaded = false,
         supplierDebtsLoading = false,
         supplierSessionVersion = 0,
         supplierSessionUserId = null;
-      const types = [];
+      const types = [],
+        AUDIT_ACTIONS = [
+          "arquivamento",
+          "delete",
+          "insert",
+          "login",
+          "logout",
+          "update",
+        ],
+        AUDIT_MODULES = [
+          "autenticacao",
+          "configuracoes",
+          "estoque",
+          "fornecedores",
+          "lojas",
+          "pedidos",
+          "perdas",
+          "produtos",
+          "tipos_avaria",
+          "usuarios",
+        ];
       const OLD = [
         "1|2026-12-02",
         "2|2026-12-04",
@@ -3590,6 +4806,17 @@
         stockMovementsCount = 0,
         auditLogs = [],
         auditSessions = [],
+        auditPageIndex = 0,
+        auditPageSize = 10,
+        auditTotalCount = 0,
+        auditRequestVersion = 0,
+        auditSummaryCacheKey = "",
+        auditSummaryCache = null,
+        auditSearchTimer = null,
+        lossHistoryPage = 0,
+        lossHistoryPageSize = 10,
+        lossShowAllProducts = false,
+        operationalDataLoaded = false,
         appSettingsExists = false;
       if (
         !storeLosses ||
@@ -3598,6 +4825,21 @@
       )
         storeLosses = {};
       const $ = (id) => document.getElementById(id);
+      const dataActionsMenu = $("dataActionsMenu");
+      document.addEventListener("click", (event) => {
+        if (
+          dataActionsMenu.open &&
+          (!dataActionsMenu.contains(event.target) ||
+            event.target.closest("[data-close-data-actions]"))
+        )
+          dataActionsMenu.open = false;
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && dataActionsMenu.open) {
+          dataActionsMenu.open = false;
+          dataActionsMenu.querySelector("summary").focus();
+        }
+      });
       function normalizeStoreLosses() {
         units.forEach((unit) => {
           const value = Number(storeLosses[unit]);
@@ -3658,6 +4900,10 @@
         location.hash = "#relatorios";
         render();
       }
+      function openUnitAtIndex(index) {
+        const unit = units[index];
+        if (unit) openUnitDetails(unit);
+      }
       function renderUnitSummary() {
         const periodRecords = filteredForUnits();
         $("unitSummaryCards").innerHTML = units
@@ -3694,6 +4940,520 @@
               )
               .join("")}</tbody></table>`
           : '<p class="sub">Nenhuma ocorrência encontrada para os filtros atuais.</p>';
+      }
+      const lossAmount = (record) =>
+        (Number(record.qty) || 0) * (Number(record.cost) || 0);
+      const lossPercent = (amount, total) =>
+        total > 0
+          ? `${((amount / total) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`
+          : "0%";
+      function renderLossAnalytics() {
+        const periodRows = filteredForUnits(),
+          unitTotals = units
+            .map((unit) => ({
+              unit,
+              rows: periodRows.filter((record) => record.unit === unit),
+              total: sum(
+                periodRows.filter((record) => record.unit === unit),
+                lossAmount,
+              ),
+            }))
+            .sort(
+              (first, second) =>
+                second.total - first.total ||
+                units.indexOf(first.unit) - units.indexOf(second.unit),
+            ),
+          selectedUnit =
+            $("fUnit").value ||
+            unitTotals.find((entry) => entry.total > 0)?.unit ||
+            "",
+          selectedRows =
+            unitTotals.find((entry) => entry.unit === selectedUnit)?.rows || [],
+          selectedTotal = sum(selectedRows, lossAmount),
+          selectedQuantity = sum(
+            selectedRows,
+            (record) => Number(record.qty) || 0,
+          );
+        $("lossDetailUnitTitle").textContent =
+          selectedUnit || "Selecione uma unidade";
+        $("lossAnalysisUnitBadge").textContent = selectedUnit
+          ? $("fUnit").value
+            ? "Unidade selecionada"
+            : "Maior perda no período"
+          : "Nenhuma ocorrência no período";
+        $("lossAnalysisDescription").textContent = selectedUnit
+          ? `Resumo calculado com os filtros atuais para ${selectedUnit}.`
+          : "Selecione uma unidade no comparativo para ver seus indicadores.";
+        $("lossUnitStats").innerHTML = `
+          <div class="loss-stat"><span class="loss-stat-label">Perdas financeiras</span><strong class="loss-stat-value">${money(selectedTotal)}</strong></div>
+          <div class="loss-stat"><span class="loss-stat-label">Ocorrências</span><strong class="loss-stat-value">${selectedRows.length.toLocaleString("pt-BR")}</strong></div>
+          <div class="loss-stat"><span class="loss-stat-label">Itens avariados</span><strong class="loss-stat-value">${selectedQuantity.toLocaleString("pt-BR")}</strong></div>
+          <div class="loss-stat"><span class="loss-stat-label">Unidade</span><strong class="loss-stat-value">${esc(selectedUnit || "—")}</strong></div>`;
+        renderLossPeriodComparison(selectedUnit, selectedTotal);
+        $("lossUnitGoal").textContent =
+          "Meta de perdas: limite não configurado. Não é possível calcular utilização ou alertas sem uma meta validada.";
+        renderLossTopProducts(selectedRows, selectedTotal);
+        renderLossReasons(selectedRows, selectedTotal);
+        renderLossUnitComparison(periodRows, unitTotals);
+        renderLossTrend();
+        renderLossRanking();
+      }
+      function renderLossPeriodComparison(unit, currentTotal) {
+        const status = $("lossComparisonPeriod");
+        status.className = "loss-comparison-period";
+        if (!unit || !$("fStart").value || !$("fEnd").value) {
+          status.textContent =
+            "Variação: selecione um intervalo completo para comparar períodos equivalentes.";
+          return;
+        }
+        const firstDate = new Date(`${$("fStart").value}T00:00:00Z`),
+          lastDate = new Date(`${$("fEnd").value}T00:00:00Z`),
+          duration =
+            Math.round((lastDate.getTime() - firstDate.getTime()) / 86400000) + 1;
+        if (!Number.isFinite(duration) || duration < 1) {
+          status.textContent = "Variação indisponível para o intervalo informado.";
+          return;
+        }
+        const previousEnd = shift($("fStart").value, -1),
+          previousStart = shift(previousEnd, -(duration - 1)),
+          previousRows = records.filter(
+            (record) =>
+              record.unit === unit &&
+              (!$("fType").value || record.type === $("fType").value) &&
+              (!$("fSupplier").value ||
+                record.supplier === $("fSupplier").value) &&
+              record.date >= previousStart &&
+              record.date <= previousEnd,
+          ),
+          previousTotal = sum(previousRows, lossAmount);
+        if (previousTotal === 0) {
+          status.textContent =
+            currentTotal === 0
+              ? "Variação: 0% — sem perdas nos dois períodos."
+              : "Variação: sem base anterior para calcular o percentual.";
+          return;
+        }
+        const variation = ((currentTotal - previousTotal) / previousTotal) * 100,
+          direction = variation > 0 ? "↑" : variation < 0 ? "↓" : "→";
+        if (variation > 0) status.classList.add("is-up");
+        else if (variation < 0) status.classList.add("is-down");
+        status.textContent = `${direction} ${Math.abs(variation).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% em relação ao período anterior (${money(previousTotal)}).`;
+      }
+      function renderLossTopProducts(rows, total) {
+        const productsByLoss = new Map();
+        rows.forEach((record) => {
+          const name = String(record.product || "").trim() || "Produto não identificado",
+            current = productsByLoss.get(name) || { name, quantity: 0, total: 0 };
+          current.quantity += Number(record.qty) || 0;
+          current.total += lossAmount(record);
+          productsByLoss.set(name, current);
+        });
+        const productsByAmount = [...productsByLoss.values()].sort(
+          (first, second) => second.total - first.total,
+        );
+        $("lossProductsToggle").hidden = productsByAmount.length <= 5;
+        $("lossProductsToggle").textContent = lossShowAllProducts
+          ? "Mostrar cinco principais"
+          : "Ver todos";
+        const visibleProducts = lossShowAllProducts
+          ? productsByAmount
+          : productsByAmount.slice(0, 5);
+        $("lossTopProducts").innerHTML = visibleProducts.length
+          ? `<table class="loss-compact-table"><thead><tr><th>Produto</th><th>Itens</th><th>Prejuízo</th><th>Participação</th></tr></thead><tbody>${visibleProducts
+              .map(
+                (product) =>
+                  `<tr><td>${esc(product.name)}</td><td>${product.quantity.toLocaleString("pt-BR")}</td><td>${money(product.total)}</td><td class="loss-share">${lossPercent(product.total, total)}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="loss-empty">Nenhuma perda registrada para esta unidade nos filtros atuais.</p>';
+      }
+      function toggleLossProducts() {
+        lossShowAllProducts = !lossShowAllProducts;
+        renderLossAnalytics();
+      }
+      function renderLossReasons(rows, total) {
+        const reasonMap = new Map(),
+          supplierMap = new Map();
+        rows.forEach((record) => {
+          const reason = String(record.type || "").trim() || "Motivo não informado",
+            reasonEntry = reasonMap.get(reason) || {
+              name: reason,
+              count: 0,
+              total: 0,
+            };
+          reasonEntry.count++;
+          reasonEntry.total += lossAmount(record);
+          reasonMap.set(reason, reasonEntry);
+          const supplier =
+              String(record.supplier || "").trim() || "Fornecedor não informado",
+            supplierEntry = supplierMap.get(supplier) || {
+              name: supplier,
+              count: 0,
+              total: 0,
+            };
+          supplierEntry.count++;
+          supplierEntry.total += lossAmount(record);
+          supplierMap.set(supplier, supplierEntry);
+        });
+        const reasons = [...reasonMap.values()].sort(
+            (first, second) => second.total - first.total,
+          ),
+          suppliers = [...supplierMap.values()].sort(
+            (first, second) => second.total - first.total,
+          ),
+          reasonColors = [
+            "#1786B4",
+            "#4FB3DA",
+            "#0F5E83",
+            "#98D5EE",
+            "#0A3C55",
+            "#6CBBD8",
+          ];
+        let currentPercent = 0;
+        const stops = reasons.map((reason, index) => {
+          const from = currentPercent,
+            percent = total > 0 ? (reason.total / total) * 100 : 0;
+          currentPercent += percent;
+          return `${reasonColors[index % reasonColors.length]} ${from}% ${currentPercent}%`;
+        });
+        $("lossReasonDonut").style.background = total
+          ? `conic-gradient(${stops.join(",")})`
+          : "#dcecf2";
+        $("lossReasonDonut").setAttribute(
+          "aria-label",
+          reasons.length
+            ? `Distribuição das perdas por motivo. ${reasons.length} motivo(s).`
+            : "Sem perdas por motivo nos filtros atuais.",
+        );
+        $("lossReasonLegend").innerHTML = reasons.length
+          ? reasons
+              .map(
+                (reason, index) =>
+                  `<span class="loss-reason-entry"><i class="dot" style="background:${reasonColors[index % reasonColors.length]}"></i><b>${esc(reason.name)}</b><small>${reason.count} ocorrência(s) · ${money(reason.total)}</small></span>`,
+              )
+              .join("")
+          : '<p class="loss-empty">Sem motivos registrados.</p>';
+        const leader = suppliers[0];
+        $("lossSupplierLeader").innerHTML = leader
+          ? `<strong>Fornecedor com maior participação</strong><br>${esc(leader.name)} · ${money(leader.total)} (${lossPercent(leader.total, total)}) · ${leader.count} ocorrência(s)`
+          : "Nenhum fornecedor informado nos registros desta unidade.";
+      }
+      function renderLossUnitComparison(rows, unitTotals) {
+        const total = sum(rows, lossAmount),
+          max = Math.max(0, ...unitTotals.map((entry) => entry.total)),
+          leader = unitTotals.find((entry) => entry.total > 0);
+        $("lossComparisonDescription").textContent = $("fUnit").value
+          ? "O comparativo mantém as seis unidades; a unidade escolhida fica destacada. Período, motivo e fornecedor são aplicados."
+          : "Participação de cada unidade no total das seis unidades, conforme os filtros de período, motivo e fornecedor.";
+        $("lossComparisonTotal").textContent = `Total: ${money(total)}`;
+        $("lossUnitComparison").innerHTML = unitTotals.length
+          ? unitTotals
+              .map((entry) => {
+                const percent = total > 0 ? (entry.total / total) * 100 : 0,
+                  width = max > 0 ? (entry.total / max) * 100 : 0,
+                  selected = $("fUnit").value === entry.unit;
+                return `<div class="loss-unit-row ${entry.unit === leader?.unit ? "is-top" : ""} ${selected ? "is-selected" : ""}">
+                  <span class="loss-unit-name">${esc(entry.unit)}</span>
+                  <div class="track loss-unit-track" role="progressbar" aria-label="Perdas em ${esc(entry.unit)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${entry.total}" aria-valuetext="${money(entry.total)}">
+                    <div class="fill" style="width:${width}%"></div>
+                  </div>
+                  <span class="loss-unit-value">${money(entry.total)}</span>
+                  <span class="loss-unit-metrics">${entry.rows.length} ocorrência(s)</span>
+                  <span class="loss-unit-share">${lossPercent(entry.total, total)} do total</span>
+                      <button class="loss-unit-select" type="button" aria-pressed="${selected}" onclick="openUnitAtIndex(${units.indexOf(entry.unit)})">${selected ? "Selecionada" : "Analisar"}</button>
+                </div>`;
+              })
+              .join("")
+          : '<p class="loss-empty">Nenhuma unidade cadastrada.</p>';
+      }
+      function lossTrendGroupKey(date, grouping) {
+        if (grouping === "day") return date;
+        if (grouping === "week") return weekEnd(date);
+        return date.slice(0, 7);
+      }
+      function renderLossTrend() {
+        const grouping = $("lossTrendGrouping").value,
+          groups = new Map();
+        filtered().forEach((record) => {
+          const key = lossTrendGroupKey(record.date, grouping),
+            value = groups.get(key) || { key, total: 0, count: 0 };
+          value.total += lossAmount(record);
+          value.count++;
+          groups.set(key, value);
+        });
+        const values = [...groups.values()].sort((first, second) =>
+            first.key.localeCompare(second.key),
+          ),
+          max = Math.max(1, ...values.map((entry) => entry.total)),
+          width = 720,
+          height = 190,
+          plot = { left: 44, right: 12, top: 14, bottom: 30 },
+          plotWidth = width - plot.left - plot.right,
+          plotHeight = height - plot.top - plot.bottom,
+          pointX = (index) =>
+            values.length === 1
+              ? plot.left + plotWidth / 2
+              : plot.left + (index / (values.length - 1)) * plotWidth,
+          pointY = (value) => plot.top + (1 - value / max) * plotHeight;
+        if (!values.length) {
+          $("lossTrendChart").innerHTML =
+            '<p class="loss-empty">Sem registros para exibir na evolução.</p>';
+          $("lossTrendSummary").textContent = "";
+          return;
+        }
+        const path = values
+            .map(
+              (entry, index) =>
+                `${index ? "L" : "M"}${pointX(index).toFixed(1)},${pointY(entry.total).toFixed(1)}`,
+            )
+            .join(" "),
+          labels = [...new Set([0, Math.floor((values.length - 1) / 2), values.length - 1])],
+          labelFor = (key) =>
+            grouping === "month"
+              ? `${key.slice(5, 7)}/${key.slice(2, 4)}`
+              : grouping === "week"
+                ? `Sem. ${br(key)}`
+                : br(key);
+        $("lossTrendChart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Evolução financeira das perdas agrupadas por ${grouping === "day" ? "dia" : grouping === "week" ? "semana" : "mês"}">
+          <line class="loss-trend-gridline" x1="${plot.left}" y1="${plot.top}" x2="${width - plot.right}" y2="${plot.top}"></line>
+          <line class="loss-trend-gridline" x1="${plot.left}" y1="${plot.top + plotHeight / 2}" x2="${width - plot.right}" y2="${plot.top + plotHeight / 2}"></line>
+          <line class="loss-trend-gridline" x1="${plot.left}" y1="${plot.top + plotHeight}" x2="${width - plot.right}" y2="${plot.top + plotHeight}"></line>
+          <path class="loss-trend-line" d="${path}"></path>
+          ${values
+            .map(
+              (entry, index) =>
+                `<circle class="loss-trend-point" cx="${pointX(index)}" cy="${pointY(entry.total)}" r="4"><title>${esc(labelFor(entry.key))}: ${esc(money(entry.total))} (${entry.count} ocorrência(s))</title></circle>`,
+            )
+            .join("")}
+          ${labels
+            .map(
+              (index) =>
+                `<text class="loss-trend-label" x="${pointX(index)}" y="${height - 7}" text-anchor="${index === 0 ? "start" : index === values.length - 1 ? "end" : "middle"}">${esc(labelFor(values[index].key))}</text>`,
+            )
+            .join("")}
+        </svg>`;
+        $("lossTrendSummary").textContent =
+          `${values.length} período(s) com registro · ${values.reduce((count, entry) => count + entry.count, 0).toLocaleString("pt-BR")} ocorrência(s) · total ${money(sum(values, (entry) => entry.total))}.`;
+      }
+      function renderLossRanking() {
+        const productsByLoss = new Map();
+        filtered().forEach((record) => {
+          const name = String(record.product || "").trim() || "Produto não identificado",
+            current = productsByLoss.get(name) || { name, quantity: 0, total: 0 };
+          current.quantity += Number(record.qty) || 0;
+          current.total += lossAmount(record);
+          productsByLoss.set(name, current);
+        });
+        const ranking = [...productsByLoss.values()]
+          .sort((first, second) => second.total - first.total)
+          .slice(0, 5);
+        $("lossGlobalRanking").innerHTML = ranking.length
+          ? `<table class="loss-compact-table loss-ranking-table"><thead><tr><th>#</th><th>Produto</th><th>Itens</th><th>Prejuízo</th></tr></thead><tbody>${ranking
+              .map(
+                (product, index) =>
+                  `<tr><td>${index + 1}</td><td>${esc(product.name)}</td><td>${product.quantity.toLocaleString("pt-BR")}</td><td>${money(product.total)}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : '<p class="loss-empty">Sem produtos com perdas nos filtros atuais.</p>';
+      }
+      function lossRecordTimestamp(record) {
+        const createdAt = record.createdAt ? Date.parse(record.createdAt) : NaN;
+        if (Number.isFinite(createdAt)) return createdAt;
+        const occurrenceDate = Date.parse(`${record.date}T12:00:00`);
+        return Number.isFinite(occurrenceDate) ? occurrenceDate : 0;
+      }
+      function lossRecordDateTime(record) {
+        const createdAt = record.createdAt ? new Date(record.createdAt) : null;
+        return createdAt && !Number.isNaN(createdAt.getTime())
+          ? createdAt.toLocaleString("pt-BR")
+          : `${br(record.date)} · hora não registrada`;
+      }
+      function updateLossHistoryOptions(id, placeholder, values) {
+        const select = $(id),
+          selected = select.value,
+          options = [...new Set(values.filter(Boolean))].sort((a, b) =>
+            a.localeCompare(b, "pt-BR"),
+          );
+        select.innerHTML =
+          `<option value="">${placeholder}</option>` +
+          options
+            .map(
+              (value) =>
+                `<option value="${esc(value)}">${esc(value)}</option>`,
+            )
+            .join("");
+        if (options.includes(selected)) select.value = selected;
+      }
+      function renderLossHistory() {
+        updateLossHistoryOptions(
+          "lossHistoryReason",
+          "Todos os motivos",
+          records.map((record) => record.type),
+        );
+        updateLossHistoryOptions(
+          "lossHistoryResponsible",
+          "Todos os responsáveis",
+          records.map((record) => record.responsible || "Não informado"),
+        );
+        const search = $("lossHistorySearch").value.trim().toLocaleLowerCase("pt-BR"),
+          reason = $("lossHistoryReason").value,
+          responsible = $("lossHistoryResponsible").value,
+          sort = $("lossHistorySort").value,
+          matches = filtered()
+            .filter(
+              (record) =>
+                (!search ||
+                  String(record.product || "")
+                    .toLocaleLowerCase("pt-BR")
+                    .includes(search)) &&
+                (!reason || record.type === reason) &&
+                (!responsible ||
+                  (record.responsible || "Não informado") === responsible),
+            )
+            .sort((first, second) => {
+              if (sort === "value-desc")
+                return lossAmount(second) - lossAmount(first);
+              if (sort === "value-asc")
+                return lossAmount(first) - lossAmount(second);
+              const difference =
+                lossRecordTimestamp(second) - lossRecordTimestamp(first);
+              return sort === "date-asc" ? -difference : difference;
+            }),
+          total = matches.length,
+          totalPages = Math.max(1, Math.ceil(total / lossHistoryPageSize));
+        lossHistoryPage = Math.min(lossHistoryPage, totalPages - 1);
+        const firstRecord = total
+            ? lossHistoryPage * lossHistoryPageSize + 1
+            : 0,
+          pageRows = matches.slice(
+            lossHistoryPage * lossHistoryPageSize,
+            (lossHistoryPage + 1) * lossHistoryPageSize,
+          ),
+          canEdit = ["gerente", "administrador"].includes(activeProfile?.role),
+          canDelete = activeProfile?.role === "administrador",
+          hasDataError = !$("appDataStatus").hidden,
+          isLoading = !operationalDataLoaded && !hasDataError;
+        $("lossHistoryCount").textContent =
+          `${total.toLocaleString("pt-BR")} ocorrência(s)`;
+        $("lossHistoryStatus").hidden =
+          total > 0 && !hasDataError && !isLoading;
+        $("lossHistoryStatus").classList.toggle("is-error", hasDataError);
+        $("lossHistoryStatus").textContent = hasDataError
+          ? $("appDataStatusText").textContent
+          : isLoading
+            ? "Carregando ocorrências do Supabase…"
+            : "Nenhuma ocorrência encontrada com os filtros atuais.";
+        $("lossHistoryTable").innerHTML = pageRows.length
+          ? `<table class="loss-history-table"><thead><tr><th>Data e hora</th><th>Unidade</th><th>Produto</th><th>Quantidade</th><th>Valor</th><th>Motivo</th><th>Responsável</th><th>Ações</th></tr></thead><tbody>${pageRows
+              .map(
+                (record) =>
+                  `<tr>
+                    <td>${esc(lossRecordDateTime(record))}</td>
+                    <td>${esc(record.unit)}</td>
+                    <td>${esc(record.product || "Produto não identificado")}</td>
+                    <td>${(Number(record.qty) || 0).toLocaleString("pt-BR")}</td>
+                    <td>${money(lossAmount(record))}</td>
+                    <td>${esc(record.type || "—")}</td>
+                    <td>${esc(record.responsible || "—")}</td>
+                    <td><div class="loss-history-actions">
+                      <button class="edit" type="button" onclick="openLossDetails('${esc(record.id)}')">Ver detalhes</button>
+                      ${canEdit ? `<button class="edit" type="button" onclick="editRecord('${esc(record.id)}')">Editar</button>` : ""}
+                      ${canDelete ? `<button class="edit" type="button" onclick="deleteRecord('${esc(record.id)}')">Arquivar</button>` : ""}
+                    </div></td>
+                  </tr>`,
+              )
+              .join("")}</tbody></table>`
+          : isLoading
+            ? '<p class="loss-empty">Aguarde a sincronização dos registros.</p>'
+            : '<p class="loss-empty">Nenhuma ocorrência encontrada com os filtros atuais.</p>';
+        $("lossHistoryPaginationSummary").textContent =
+          `Mostrando ${firstRecord}–${Math.min(lossHistoryPage * lossHistoryPageSize + pageRows.length, total)} de ${total.toLocaleString("pt-BR")} registros`;
+        $("lossHistoryPageIndicator").textContent =
+          `Página ${lossHistoryPage + 1} de ${totalPages}`;
+        $("lossHistoryPrev").disabled = lossHistoryPage <= 0;
+        $("lossHistoryNext").disabled = lossHistoryPage >= totalPages - 1;
+      }
+      function applyLossHistoryFilters() {
+        lossHistoryPage = 0;
+        renderLossHistory();
+      }
+      function clearLossHistoryFilters() {
+        $("lossHistorySearch").value = "";
+        $("lossHistoryReason").value = "";
+        $("lossHistoryResponsible").value = "";
+        $("lossHistorySort").value = "date-desc";
+        lossHistoryPage = 0;
+        renderLossHistory();
+      }
+      function changeLossHistoryPage(direction) {
+        const search = $("lossHistorySearch").value.trim().toLocaleLowerCase("pt-BR"),
+          reason = $("lossHistoryReason").value,
+          responsible = $("lossHistoryResponsible").value,
+          total = filtered().filter(
+            (record) =>
+              (!search ||
+                String(record.product || "")
+                  .toLocaleLowerCase("pt-BR")
+                  .includes(search)) &&
+              (!reason || record.type === reason) &&
+              (!responsible ||
+                (record.responsible || "Não informado") === responsible),
+          ).length;
+        const totalPages = Math.max(
+          1,
+          Math.ceil(total / Math.max(1, lossHistoryPageSize)),
+        );
+        lossHistoryPage = Math.max(
+          0,
+          Math.min(totalPages - 1, lossHistoryPage + direction),
+        );
+        renderLossHistory();
+      }
+      function changeLossHistoryPageSize() {
+        const selected = Number($("lossHistoryPageSize").value);
+        if (![10, 25, 50].includes(selected)) return;
+        lossHistoryPageSize = selected;
+        lossHistoryPage = 0;
+        renderLossHistory();
+      }
+      function openLossDetails(id) {
+        const record = records.find((entry) => entry.id === id);
+        if (!record) return;
+        const item = (label, value, extraClass = "") =>
+          `<div class="loss-detail-item ${extraClass}"><small>${esc(label)}</small><strong>${esc(value || "—")}</strong></div>`;
+        $("lossDetailContent").innerHTML = `
+          <div class="loss-detail-grid">
+            ${item("Data da ocorrência", br(record.date))}
+            ${item("Registrada em", lossRecordDateTime(record))}
+            ${item("Unidade", record.unit)}
+            ${item("Produto", record.product || "Produto não identificado")}
+            ${item("Código / EAN", record.code)}
+            ${item("Fornecedor", record.supplier)}
+            ${item("Motivo", record.type)}
+            ${item("Quantidade", (Number(record.qty) || 0).toLocaleString("pt-BR"))}
+            ${item("Custo unitário", money(record.cost))}
+            ${item("Prejuízo total", money(lossAmount(record)))}
+            ${item("Pedido relacionado", record.order)}
+            ${item("Responsável", record.responsible)}
+            ${item("Descrição", record.notes, "loss-detail-notes")}
+          </div>
+          <div class="modalactions">
+            ${["gerente", "administrador"].includes(activeProfile?.role) ? `<button class="btn" type="button" onclick="editLossFromDetails('${esc(record.id)}')">Editar ocorrência</button>` : ""}
+            ${activeProfile?.role === "administrador" ? `<button class="btn" type="button" onclick="archiveLossFromDetails('${esc(record.id)}')">Arquivar ocorrência</button>` : ""}
+          </div>`;
+        $("lossDetailDialog").showModal();
+      }
+      function closeLossDetails() {
+        const dialog = $("lossDetailDialog");
+        if (dialog.open) dialog.close();
+      }
+      function editLossFromDetails(id) {
+        closeLossDetails();
+        editRecord(id);
+      }
+      function archiveLossFromDetails(id) {
+        closeLossDetails();
+        deleteRecord(id);
       }
       function render() {
         refreshMasters();
@@ -3734,6 +5494,9 @@
           lossByUnit[0]?.total > 0 ? lossByUnit[0].unit : "—";
         renderUnitSummary();
         renderUnitDetails();
+        renderLossAnalytics();
+        lossHistoryPage = 0;
+        renderLossHistory();
         $("rowCount").textContent = `${a.length} registro(s)`;
         $("tbody").innerHTML = a
           .slice()
@@ -3936,9 +5699,10 @@
         }
       }
       function clearFilters() {
-        ["fUnit", "fType", "fSupplier", "fStart", "fEnd"].forEach(
+        ["fUnit", "fType", "fSupplier", "fStart", "fEnd", "fWeek"].forEach(
           (x) => ($(x).value = ""),
         );
+        $("fPeriod").value = "all";
         render();
       }
       function toast(s) {
@@ -3956,6 +5720,32 @@
       const weekEnd = (s) =>
         shift(s, (4 - new Date(s + "T12:00").getDay() + 7) % 7);
       const br = (s) => s.split("-").reverse().join("/");
+      function applyLossPeriod() {
+        const period = $("fPeriod").value,
+          today = iso(new Date());
+        if (period === "all") {
+          $("fStart").value = "";
+          $("fEnd").value = "";
+        } else if (period === "today") {
+          $("fStart").value = today;
+          $("fEnd").value = today;
+        } else if (period === "week") {
+          const end = $("fWeek").value || weekEnd(today);
+          $("fStart").value = shift(end, -6);
+          $("fEnd").value = end;
+        } else if (period === "month") {
+          $("fStart").value = `${today.slice(0, 7)}-01`;
+          $("fEnd").value = today;
+        } else if (period === "year") {
+          $("fStart").value = `${today.slice(0, 4)}-01-01`;
+          $("fEnd").value = today;
+        }
+        render();
+      }
+      function setCustomLossPeriod() {
+        $("fPeriod").value = "custom";
+        render();
+      }
       function weeks() {
         const a = $("fStart").value,
           b = $("fEnd").value;
@@ -3972,6 +5762,7 @@
         const w = $("fWeek").value;
         $("fStart").value = w ? shift(w, -6) : "";
         $("fEnd").value = w;
+        $("fPeriod").value = w ? "week" : "all";
         render();
       }
       const COLS = [
@@ -4464,14 +6255,19 @@
           !supplierAuthUser || !productsAuthorized;
         $("productSubmit").disabled = !productsLoaded;
       }
-      async function loadAllRows(table, columns, orderColumn) {
+      async function loadAllRows(
+        table,
+        columns,
+        orderColumn,
+        configureQuery = (query) => query,
+      ) {
         const pageSize = 500,
           rows = [];
         let offset = 0;
         while (true) {
-          const { data, error } = await supabaseClient
-            .from(table)
-            .select(columns)
+          let query = supabaseClient.from(table).select(columns);
+          query = configureQuery(query);
+          const { data, error } = await query
             .order(orderColumn, { ascending: false })
             .order("id", { ascending: true })
             .range(offset, offset + pageSize - 1);
@@ -4491,6 +6287,46 @@
           cost: Number(row.cost),
           price: Number(row.price),
         };
+      }
+      function mapLossRows(rows, storeById, orderById) {
+        return (rows || [])
+          .filter((row) => storeById.has(row.loja_id))
+          .map((row) => ({
+            id: row.id,
+            date: row.data_ocorrencia,
+            createdAt: row.created_at || "",
+            unit: storeById.get(row.loja_id).nome,
+            code: row.codigo || "",
+            product: row.produto_nome,
+            productId: row.produto_id,
+            supplier: row.fornecedor || "",
+            type: row.motivo,
+            qty: Number(row.quantidade),
+            cost: Number(row.valor_unitario) || 0,
+            price: 0,
+            order: orderById.get(row.pedido_id)?.numero || "",
+            orderId: row.pedido_id,
+            notes: row.descricao || "",
+            responsible: row.responsavel_nome || "",
+          }));
+      }
+      async function loadLossRecords() {
+        const { data, error } = await loadAllRows(
+          "perdas",
+          "id,data_ocorrencia,loja_id,pedido_id,produto_id,produto_nome,codigo,fornecedor,quantidade,valor_unitario,motivo,descricao,responsavel_nome,created_at",
+          "data_ocorrencia",
+          (query) => query.is("deleted_at", null),
+        );
+        if (error) throw error;
+        const storeById = new Map(
+          [...storeIdByName].map(([name, id]) => [id, { nome: name }]),
+        );
+        const orderById = new Map(
+          [...orderIdByNumber].map(([number, id]) => [id, { numero: number }]),
+        );
+        records = mapLossRows(data, storeById, orderById);
+        operationalDataLoaded = true;
+        render();
       }
       async function loadSupabaseProducts() {
         showProductDataStatus("Carregando produtos compartilhados…");
@@ -4595,6 +6431,37 @@
               );
           });
       }
+      async function subscribeLossChanges() {
+        if (!supplierAuthUser) return;
+        if (lossRealtimeChannel)
+          await supabaseClient.removeChannel(lossRealtimeChannel);
+        lossRealtimeChannel = supabaseClient
+          .channel(`losses:${supplierAuthUser.id}`)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "perdas" },
+            () => {
+              if (!supplierAuthUser || !activeProfile) return;
+              if (lossRealtimeRefreshTimer)
+                clearTimeout(lossRealtimeRefreshTimer);
+              lossRealtimeRefreshTimer = setTimeout(() => {
+                lossRealtimeRefreshTimer = null;
+                if (!supplierAuthUser || !activeProfile) return;
+                loadLossRecords().catch((error) =>
+                  showAppDataStatus(
+                    `Falha ao atualizar perdas em tempo real: ${error.message || error}`,
+                  ),
+                );
+              }, 250);
+            },
+          )
+          .subscribe((status) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT")
+              showAppDataStatus(
+                "Os dados estão carregados, mas a atualização automática de perdas não conectou. Confira o Realtime no Supabase.",
+              );
+          });
+      }
       async function retryProductSync() {
         if (!supplierAuthUser || !productsAuthorized)
           return toast("Entre com uma conta autorizada para sincronizar produtos.");
@@ -4619,13 +6486,12 @@
             .select("id,nome,codigo,ativo,perda_informada")
             .eq("ativo", true)
             .order("nome"),
-          supabaseClient
-            .from("perdas")
-            .select(
-              "id,data_ocorrencia,loja_id,pedido_id,produto_id,produto_nome,codigo,fornecedor,quantidade,valor_unitario,motivo,descricao,responsavel_nome",
-            )
-            .is("deleted_at", null)
-            .order("data_ocorrencia", { ascending: false }),
+          loadAllRows(
+            "perdas",
+            "id,data_ocorrencia,loja_id,pedido_id,produto_id,produto_nome,codigo,fornecedor,quantidade,valor_unitario,motivo,descricao,responsavel_nome,created_at",
+            "data_ocorrencia",
+            (query) => query.is("deleted_at", null),
+          ),
           supabaseClient
             .from("tipos_avaria")
             .select("nome")
@@ -4660,13 +6526,6 @@
             : Promise.resolve({ data: [], error: null }),
           activeProfile?.role === "administrador"
             ? loadAllRows(
-                "logs_atividades",
-                "id,user_id,actor_email,actor_name,acao,modulo,descricao,created_at",
-                "created_at",
-              )
-            : Promise.resolve({ data: [], error: null }),
-          activeProfile?.role === "administrador"
-            ? loadAllRows(
                 "sessoes_usuarios",
                 "id,user_id,actor_email,login_at,logout_at",
                 "login_at",
@@ -4686,7 +6545,6 @@
           movementResult,
           movementCountResult,
           userResult,
-          logResult,
           sessionResult,
         ] = results;
         const storeRows = storeResult.data || [],
@@ -4719,42 +6577,27 @@
           unit: storeById.get(row.loja_id)?.nome || "",
           value: Number(row.valor) || 0,
         }));
-        records = (lossResult.data || [])
-          .filter((row) => storeById.has(row.loja_id))
-          .map((row) => ({
-            id: row.id,
-            date: row.data_ocorrencia,
-            unit: storeById.get(row.loja_id).nome,
-            code: row.codigo || "",
-            product: row.produto_nome,
-            productId: row.produto_id,
-            supplier: row.fornecedor || "",
-            type: row.motivo,
-            qty: Number(row.quantidade),
-            cost: Number(row.valor_unitario) || 0,
-            price: 0,
-            order: orderById.get(row.pedido_id)?.numero || "",
-            orderId: row.pedido_id,
-            notes: row.descricao || "",
-            responsible: row.responsavel_nome || "",
-          }));
+        records = mapLossRows(lossResult.data, storeById, orderById);
         stockBalances = stockResult.data || [];
         stockMovements = movementResult.data || [];
         stockMovementsCount = movementCountResult.count || 0;
         managedUsers = userResult.data || [];
-        auditLogs = logResult.data || [];
+        auditLogs = [];
         auditSessions = sessionResult.data || [];
+        auditSummaryCacheKey = "";
+        auditSummaryCache = null;
         populateAuditFilters();
         appSettingsExists = Boolean(configResult.data);
         if (configResult.data?.valor && typeof configResult.data.valor === "object") {
           Object.assign(cfg, configResult.data.valor);
           applyCfg();
         }
+        operationalDataLoaded = true;
         normalizeStoreLosses();
         populate();
         render();
         renderStock();
-        renderAudit();
+        await renderAudit();
         renderManagedUsers();
       }
       function readLegacyJson(key, fallback) {
@@ -5166,88 +7009,298 @@
           toast(`Falha ao atualizar o perfil: ${error.message || error}`);
         }
       }
-      function renderAudit() {
-        if (activeProfile?.role !== "administrador") return;
-        const selectedUser = $("auditFilterUser").value,
-          start = $("auditFilterStart").value,
-          end = $("auditFilterEnd").value,
-          matchesDate = (value) => {
-            const date = iso(new Date(value));
-            return (!start || date >= start) && (!end || date <= end);
-          },
-          filteredLogs = auditLogs.filter(
-            (entry) =>
-              (!selectedUser || entry.user_id === selectedUser) &&
-              (!$("auditFilterModule").value ||
-                entry.modulo === $("auditFilterModule").value) &&
-              (!$("auditFilterAction").value ||
-                entry.acao === $("auditFilterAction").value) &&
-              matchesDate(entry.created_at),
-          ),
-          filteredSessions = auditSessions.filter(
-            (session) =>
-              (!selectedUser || session.user_id === selectedUser) &&
-              matchesDate(session.login_at),
-          ),
-          activeUsers = managedUsers.filter(
-            (profile) =>
-              profile.ativo &&
-              (!selectedUser || profile.user_id === selectedUser),
-          ),
-          usersWithActivity = new Set(
-            filteredLogs.map((entry) => entry.user_id).filter(Boolean),
-          ),
-          usersWithoutActivity = activeUsers.filter(
-            (profile) => !usersWithActivity.has(profile.user_id),
-          ),
-          operationsByUser = new Map();
-        $("auditActiveUsers").textContent = activeUsers.length;
-        $("auditAccessCount").textContent = filteredSessions.length;
-        $("auditMovementCount").textContent =
-          Number(stockMovementsCount).toLocaleString("pt-BR");
-        $("auditNoActivityCount").textContent = usersWithoutActivity.length;
-        for (const entry of filteredLogs) {
-          const key = entry.user_id || entry.actor_email || "unknown",
-            current = operationsByUser.get(key) || {
-              name: entry.actor_name || entry.actor_email || "Usuário não identificado",
-              count: 0,
-            };
-          current.count++;
-          operationsByUser.set(key, current);
+      function auditDateBoundary(value, dayOffset = 0) {
+        const date = new Date(`${value}T12:00:00`);
+        date.setDate(date.getDate() + dayOffset);
+        date.setHours(0, 0, 0, 0);
+        return date.toISOString();
+      }
+      function escapeAuditSearch(value) {
+        return value
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/[%_*]/g, "\\$&");
+      }
+      function buildAuditQuery(filters, head = false) {
+        let query = supabaseClient
+          .from("logs_atividades")
+          .select(
+            head
+              ? "id"
+              : "id,user_id,actor_email,actor_name,acao,modulo,descricao,created_at",
+            { count: "exact", head },
+          );
+        if (filters.userId) query = query.eq("user_id", filters.userId);
+        if (filters.module) query = query.eq("modulo", filters.module);
+        if (filters.action) query = query.eq("acao", filters.action);
+        if (filters.start)
+          query = query.gte(
+            "created_at",
+            auditDateBoundary(filters.start),
+          );
+        if (filters.end)
+          query = query.lt(
+            "created_at",
+            auditDateBoundary(filters.end, 1),
+          );
+        if (filters.search) {
+          const pattern = `"%${escapeAuditSearch(filters.search)}%"`;
+          query = query.or(
+            [
+              "actor_name",
+              "actor_email",
+              "descricao",
+              "modulo",
+              "acao",
+            ]
+              .map((column) => `${column}.ilike.${pattern}`)
+              .join(","),
+          );
         }
-        $("auditUserActivity").innerHTML = operationsByUser.size
-          ? `<table><thead><tr><th>Usuário</th><th>Operações</th></tr></thead><tbody>${[...operationsByUser.values()]
-              .sort((a, b) => b.count - a.count)
-              .map(
-                (entry) =>
-                  `<tr><td>${esc(entry.name)}</td><td>${entry.count}</td></tr>`,
-              )
-              .join("")}</tbody></table>`
-          : '<p class="sub">Nenhuma operação encontrada nos filtros atuais.</p>';
-        $("auditNoActivityList").innerHTML = usersWithoutActivity.length
-          ? `<ul>${usersWithoutActivity
-              .map(
-                (profile) =>
-                  `<li>${esc(profile.nome)} — ${esc(profile.email)}</li>`,
-              )
-              .join("")}</ul>`
-          : '<p class="sub">Todos os usuários ativos possuem operações auditadas no período.</p>';
-        $("auditLogList").innerHTML = filteredLogs.length
-          ? `<table><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Descrição</th></tr></thead><tbody>${filteredLogs
-              .map(
-                (entry) =>
-                  `<tr><td>${esc(new Date(entry.created_at).toLocaleString("pt-BR"))}</td><td>${esc(entry.actor_name || entry.actor_email || "—")}</td><td>${esc(entry.acao)}</td><td>${esc(entry.modulo)}</td><td>${esc(entry.descricao)}</td></tr>`,
-              )
-              .join("")}</tbody></table>`
-          : '<p class="sub">Nenhuma atividade registrada.</p>';
-        $("auditSessionList").innerHTML = filteredSessions.length
-          ? `<table><thead><tr><th>Login</th><th>E-mail</th><th>Encerramento</th></tr></thead><tbody>${filteredSessions
+        if (!head)
+          query = query
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: false });
+        return query;
+      }
+      async function countAuditRows(filters, userId) {
+        let query = buildAuditQuery(filters, true);
+        query = userId
+          ? query.eq("user_id", userId)
+          : query.is("user_id", null);
+        const { count, error } = await query;
+        if (error) throw error;
+        return Number(count) || 0;
+      }
+      async function loadAuditSummary(filters, totalCount) {
+        const profiles = managedUsers.filter(
+          (profile) =>
+            !filters.userId || profile.user_id === filters.userId,
+        );
+        if (!totalCount)
+          return {
+            profileCounts: profiles.map((profile) => ({
+              profile,
+              count: 0,
+            })),
+            systemCount: 0,
+          };
+        const profileCounts = await Promise.all(
+            profiles.map(async (profile) => ({
+              profile,
+              count: await countAuditRows(filters, profile.user_id),
+            })),
+          ),
+          systemCount = filters.userId
+            ? 0
+            : await countAuditRows(filters, null);
+        return { profileCounts, systemCount };
+      }
+      function setAuditStatus(message = "", state = "") {
+        const status = $("auditLogStatus");
+        status.hidden = !message;
+        status.classList.toggle("is-error", state === "error");
+        status.classList.toggle("is-loading", state === "loading");
+        $("auditLogStatusText").textContent = message;
+        $("auditLogRetry").hidden = state !== "error";
+      }
+      function updateAuditPagination(loading = false) {
+        if (loading) {
+          $("auditPaginationSummary").textContent = "Carregando registros…";
+          $("auditPageIndicator").textContent = "Carregando…";
+          $("auditPreviousPage").disabled = true;
+          $("auditNextPage").disabled = true;
+          return;
+        }
+        const totalPages = Math.max(
+            1,
+            Math.ceil(auditTotalCount / auditPageSize),
+          ),
+          firstRecord = auditTotalCount
+            ? auditPageIndex * auditPageSize + 1
+            : 0,
+          lastRecord = Math.min(
+            (auditPageIndex + 1) * auditPageSize,
+            auditTotalCount,
+          );
+        $("auditPaginationSummary").textContent =
+          `Mostrando ${firstRecord}–${lastRecord} de ${auditTotalCount.toLocaleString("pt-BR")} registros`;
+        $("auditPageIndicator").textContent =
+          `Página ${auditPageIndex + 1} de ${totalPages}`;
+        $("auditPreviousPage").disabled = loading || auditPageIndex <= 0;
+        $("auditNextPage").disabled =
+          loading || auditPageIndex >= totalPages - 1;
+      }
+      function renderAuditSessions(sessions) {
+        $("auditSessionList").innerHTML = sessions.length
+          ? `<table><thead><tr><th>Login</th><th>E-mail</th><th>Encerramento</th></tr></thead><tbody>${sessions
               .map(
                 (session) =>
                   `<tr><td>${esc(new Date(session.login_at).toLocaleString("pt-BR"))}</td><td>${esc(session.actor_email)}</td><td>${session.logout_at ? esc(new Date(session.logout_at).toLocaleString("pt-BR")) : "Não registrado"}</td></tr>`,
               )
               .join("")}</tbody></table>`
           : '<p class="sub">Nenhuma sessão registrada.</p>';
+      }
+      async function renderAudit() {
+        if (activeProfile?.role !== "administrador") return;
+        const requestVersion = ++auditRequestVersion,
+          filters = {
+            search: $("auditSearch").value.trim(),
+            userId: $("auditFilterUser").value,
+            module: $("auditFilterModule").value,
+            action: $("auditFilterAction").value,
+            start: $("auditFilterStart").value,
+            end: $("auditFilterEnd").value,
+          },
+          summaryKey = JSON.stringify(filters),
+          matchesDate = (value) => {
+            const date = iso(new Date(value));
+            return (!filters.start || date >= filters.start) &&
+              (!filters.end || date <= filters.end);
+          },
+          filteredSessions = auditSessions.filter(
+            (session) =>
+              (!filters.userId || session.user_id === filters.userId) &&
+              matchesDate(session.login_at),
+          ),
+          activeUsers = managedUsers.filter(
+            (profile) =>
+              profile.ativo &&
+              (!filters.userId || profile.user_id === filters.userId),
+          );
+        $("auditActiveUsers").textContent = activeUsers.length;
+        $("auditAccessCount").textContent = filteredSessions.length;
+        $("auditMovementCount").textContent =
+          Number(stockMovementsCount).toLocaleString("pt-BR");
+        renderAuditSessions(filteredSessions);
+        auditLogs = [];
+        $("auditLogList").innerHTML = "";
+        updateAuditPagination(true);
+        setAuditStatus("Carregando atividades…", "loading");
+        if (filters.start && filters.end && filters.start > filters.end) {
+          auditTotalCount = 0;
+          auditPageIndex = 0;
+          $("auditUserActivity").innerHTML = "";
+          $("auditNoActivityList").innerHTML = "";
+          $("auditNoActivityCount").textContent = "—";
+          $("auditLogList").innerHTML =
+            '<p class="audit-empty">A data inicial deve ser anterior ou igual à data final.</p>';
+          setAuditStatus(
+            "Revise o período informado para consultar as atividades.",
+            "error",
+          );
+          updateAuditPagination();
+          return;
+        }
+        try {
+          const { data, count, error } = await buildAuditQuery(filters).range(
+            auditPageIndex * auditPageSize,
+            (auditPageIndex + 1) * auditPageSize - 1,
+          );
+          if (requestVersion !== auditRequestVersion) return;
+          if (error) throw error;
+          auditLogs = data || [];
+          auditTotalCount = Number(count) || 0;
+          const totalPages = Math.max(
+            1,
+            Math.ceil(auditTotalCount / auditPageSize),
+          );
+          if (auditPageIndex >= totalPages) {
+            auditPageIndex = totalPages - 1;
+            return renderAudit();
+          }
+          let auditSummary;
+          if (
+            auditSummaryCacheKey === summaryKey &&
+            auditSummaryCache?.totalCount === auditTotalCount
+          ) {
+            auditSummary = auditSummaryCache;
+          } else {
+            auditSummary = {
+              ...(await loadAuditSummary(filters, auditTotalCount)),
+              totalCount: auditTotalCount,
+            };
+            if (requestVersion !== auditRequestVersion) return;
+            auditSummaryCacheKey = summaryKey;
+            auditSummaryCache = auditSummary;
+          }
+          if (requestVersion !== auditRequestVersion) return;
+          const { profileCounts, systemCount } = auditSummary;
+          const usersWithActivity = new Set(
+              profileCounts
+                .filter((entry) => entry.count > 0)
+                .map((entry) => entry.profile.user_id),
+            ),
+            usersWithoutActivity = activeUsers.filter(
+              (profile) => !usersWithActivity.has(profile.user_id),
+            ),
+            operationsByUser = profileCounts
+              .filter((entry) => entry.count > 0)
+              .map((entry) => ({
+                name:
+                  entry.profile.nome ||
+                  entry.profile.email ||
+                  "Usuário não identificado",
+                count: entry.count,
+              }));
+          if (systemCount > 0) {
+            const systemEntry = auditLogs.find((entry) => !entry.user_id);
+            operationsByUser.push({
+              name:
+                systemEntry?.actor_name ||
+                systemEntry?.actor_email ||
+                "Sistema / usuário não identificado",
+              count: systemCount,
+            });
+          }
+          $("auditNoActivityCount").textContent =
+            usersWithoutActivity.length;
+          $("auditUserActivity").innerHTML = operationsByUser.length
+            ? `<table><thead><tr><th>Usuário</th><th>Operações</th></tr></thead><tbody>${operationsByUser
+                .sort(
+                  (left, right) =>
+                    right.count - left.count ||
+                    left.name.localeCompare(right.name, "pt-BR"),
+                )
+                .map(
+                  (entry) =>
+                    `<tr><td>${esc(entry.name)}</td><td>${entry.count.toLocaleString("pt-BR")}</td></tr>`,
+                )
+                .join("")}</tbody></table>`
+            : '<p class="sub">Nenhuma operação encontrada nos filtros atuais.</p>';
+          $("auditNoActivityList").innerHTML = usersWithoutActivity.length
+            ? `<ul>${usersWithoutActivity
+                .map(
+                  (profile) =>
+                    `<li>${esc(profile.nome)} — ${esc(profile.email)}</li>`,
+                )
+                .join("")}</ul>`
+            : '<p class="sub">Todos os usuários ativos possuem operações auditadas no período.</p>';
+          $("auditLogList").innerHTML = auditLogs.length
+            ? `<table><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Descrição</th></tr></thead><tbody>${auditLogs
+                .map(
+                  (entry) =>
+                    `<tr><td>${esc(new Date(entry.created_at).toLocaleString("pt-BR"))}</td><td>${esc(entry.actor_name || entry.actor_email || "—")}</td><td>${esc(entry.acao)}</td><td>${esc(entry.modulo)}</td><td>${esc(entry.descricao)}</td></tr>`,
+                )
+                .join("")}</tbody></table>`
+            : '<p class="audit-empty">Nenhuma atividade encontrada com os filtros atuais.</p>';
+          setAuditStatus();
+          updateAuditPagination();
+        } catch (error) {
+          if (requestVersion !== auditRequestVersion) return;
+          auditLogs = [];
+          auditTotalCount = 0;
+          auditPageIndex = 0;
+          $("auditUserActivity").innerHTML = "";
+          $("auditNoActivityList").innerHTML = "";
+          $("auditNoActivityCount").textContent = "—";
+          $("auditLogList").innerHTML = "";
+          setAuditStatus(
+            `Não foi possível carregar o histórico: ${error.message || error}`,
+            "error",
+          );
+          updateAuditPagination();
+        }
       }
       function populateAuditFilters() {
         const setOptions = (id, placeholder, entries) => {
@@ -5275,27 +7328,53 @@
         setOptions(
           "auditFilterModule",
           "Todos os módulos",
-          [...new Set(auditLogs.map((entry) => entry.modulo).filter(Boolean))]
-            .sort()
-            .map((value) => ({ value, label: value })),
+          AUDIT_MODULES.map((value) => ({ value, label: value })),
         );
         setOptions(
           "auditFilterAction",
           "Todas as ações",
-          [...new Set(auditLogs.map((entry) => entry.acao).filter(Boolean))]
-            .sort()
-            .map((value) => ({ value, label: value })),
+          AUDIT_ACTIONS.map((value) => ({ value, label: value })),
         );
+      }
+      function applyAuditFilters() {
+        clearTimeout(auditSearchTimer);
+        auditPageIndex = 0;
+        return renderAudit();
+      }
+      function queueAuditFilterRefresh() {
+        clearTimeout(auditSearchTimer);
+        auditSearchTimer = setTimeout(applyAuditFilters, 300);
+      }
+      function changeAuditPage(direction) {
+        const totalPages = Math.max(
+          1,
+          Math.ceil(auditTotalCount / auditPageSize),
+        );
+        auditPageIndex = Math.min(
+          totalPages - 1,
+          Math.max(0, auditPageIndex + direction),
+        );
+        return renderAudit();
+      }
+      function changeAuditPageSize() {
+        const selectedSize = Number($("auditPageSize").value);
+        if (![10, 25, 50, 100].includes(selectedSize)) return;
+        auditPageSize = selectedSize;
+        auditPageIndex = 0;
+        return renderAudit();
       }
       function clearAuditFilters() {
         [
+          "auditSearch",
           "auditFilterUser",
           "auditFilterModule",
           "auditFilterAction",
           "auditFilterStart",
           "auditFilterEnd",
         ].forEach((id) => ($(id).value = ""));
-        renderAudit();
+        clearTimeout(auditSearchTimer);
+        auditPageIndex = 0;
+        return renderAudit();
       }
       async function saveProduct(e) {
         e.preventDefault();
@@ -5760,6 +7839,14 @@
           await supabaseClient.removeChannel(productRealtimeChannel);
           productRealtimeChannel = null;
         }
+        if (lossRealtimeChannel) {
+          await supabaseClient.removeChannel(lossRealtimeChannel);
+          lossRealtimeChannel = null;
+        }
+        if (lossRealtimeRefreshTimer) {
+          clearTimeout(lossRealtimeRefreshTimer);
+          lossRealtimeRefreshTimer = null;
+        }
         if (!user) {
           handledAuthUserId = null;
           appSessionId = null;
@@ -5811,6 +7898,13 @@
           }
           await loadOperationalData();
           if (version !== supplierSessionVersion) return;
+          try {
+            await subscribeLossChanges();
+          } catch (error) {
+            showAppDataStatus(
+              `Não foi possível ativar a atualização automática de perdas: ${error.message || error}`,
+            );
+          }
           try {
             await loadSupabaseProducts();
             if (version !== supplierSessionVersion) return;
@@ -6070,7 +8164,13 @@
       function applyCfg() {
         document.documentElement.dataset.theme = cfg.theme;
         $("themeBtn").textContent =
-          cfg.theme === "dark" ? "☀ Claro" : "☾ Escuro";
+          cfg.theme === "dark" ? "☀" : "☾";
+        $("themeBtn").title =
+          cfg.theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro";
+        $("themeBtn").setAttribute(
+          "aria-label",
+          $("themeBtn").title,
+        );
         $("bName").textContent = $("cName").value = cfg.name;
         $("bSub").textContent = $("cSub").value = cfg.sub;
         $("cSec").value = cfg.sec;
@@ -6334,7 +8434,9 @@
           );
         $("pageTitle").textContent = TITLES[p];
         $("pageDescription").textContent =
-          p === "fornecedores"
+          p === "relatorios"
+            ? "Acompanhe ocorrências, identifique perdas e compare o desempenho das unidades."
+            : p === "fornecedores"
             ? "Cadastre valores devidos, fornecedores e a descrição de cada pendência."
             : p === "produtos"
               ? "Gerencie o catálogo compartilhado de produtos, códigos e valores."
@@ -6402,6 +8504,7 @@
             handledAuthUserId = supplierAuthUser.id;
           }
           await loadOperationalData();
+          await subscribeLossChanges();
           await loadSupabaseProducts();
           if (["gerente", "administrador"].includes(activeProfile.role)) {
             await migrateLocalProducts();
