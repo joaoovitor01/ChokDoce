@@ -4437,53 +4437,6 @@
               </div>
             </section>
           </section>
-          <section class="page" data-page="relatorios">
-            <div class="card" id="stage">
-              <img
-                class="stage-watermark"
-                id="stageWatermark"
-                alt=""
-                aria-hidden="true"
-              />
-              <div class="stage-content">
-                <div class="logos stagelogos">
-                  <img data-logo="logoChok" alt="Chok Doce" /><img
-                    data-logo="logoGrupo"
-                    alt="Grupo Arantes"
-                  />
-                </div>
-                <div class="actions">
-                  <button class="btn" onclick="step(-1)">‹ Anterior</button
-                  ><button class="btn primary" id="playBtn" onclick="play()">
-                    ▶ Alternar lojas</button
-                  ><button class="btn" onclick="step(1)">Próxima ›</button
-                  ><button class="btn" onclick="fs($('stage'))">
-                    ⛶ Tela cheia
-                  </button>
-                </div>
-                <h2 id="sName"></h2>
-                <div id="sLoss"></div>
-                <p id="sInfo" class="sub"></p>
-                <div class="bars" id="sTop"></div>
-              </div>
-            </div>
-            <div class="card" style="margin-top: 16px">
-              <h3>Perdas calculadas por unidade</h3>
-              <div class="bars" id="lossBars"></div>
-              <p class="loss-filter-note">
-                Os totais são calculados pela soma de quantidade × valor unitário
-                das ocorrências e respeitam os filtros ativos.
-              </p>
-            </div>
-            <details class="loss-legacy-details">
-              <summary>Consulta complementar completa por unidade</summary>
-              <div class="card tablecard" style="margin-top: 12px">
-                <h3 id="unitLossDetailTitle">Ocorrências por unidade</h3>
-                <p class="sub">Produtos, quantidades, motivos, descrições, responsáveis e datas.</p>
-                <div id="unitLossDetails" class="tablewrap"></div>
-              </div>
-            </details>
-          </section>
           <section class="page" data-page="fornecedores">
             <div class="card supplier-data-status" id="supplierDataStatus" hidden>
               <p id="supplierDataStatusText" role="status"></p>
@@ -4589,12 +4542,6 @@
             </div>
             </div>
           </section>
-          <p class="note">
-            Produtos, perdas, estoque, pedidos, unidades, fornecedores, usuários
-            e auditoria são carregados e salvos no Supabase. Dados antigos do
-            navegador só são importados após validação e permanecem preservados
-            como cópia local.
-          </p>
         </div>
       </main>
     </div>
@@ -4896,7 +4843,6 @@
       }
       function openUnitDetails(unit) {
         $("fUnit").value = unit;
-        at = Math.max(0, units.indexOf(unit));
         location.hash = "#relatorios";
         render();
       }
@@ -4923,23 +4869,6 @@
             </article>`;
           })
           .join("");
-      }
-      function renderUnitDetails() {
-        const rows = filtered(),
-          title = $("fUnit").value
-            ? `Ocorrências — ${$("fUnit").value}`
-            : "Ocorrências por unidade";
-        $("unitLossDetailTitle").textContent = title;
-        $("unitLossDetails").innerHTML = rows.length
-          ? `<table><thead><tr><th>Data</th><th>Unidade</th><th>Produto</th><th>Qtd.</th><th>Motivo</th><th>Descrição</th><th>Responsável</th></tr></thead><tbody>${rows
-              .slice()
-              .sort((a, b) => b.date.localeCompare(a.date))
-              .map(
-                (record) =>
-                  `<tr><td>${esc(br(record.date))}</td><td>${esc(record.unit)}</td><td>${esc(record.product)}</td><td>${record.qty.toLocaleString("pt-BR")}</td><td>${esc(record.type)}</td><td>${esc(record.notes || "—")}</td><td>${esc(record.responsible || "—")}</td></tr>`,
-              )
-              .join("")}</tbody></table>`
-          : '<p class="sub">Nenhuma ocorrência encontrada para os filtros atuais.</p>';
       }
       const lossAmount = (record) =>
         (Number(record.qty) || 0) * (Number(record.cost) || 0);
@@ -5466,7 +5395,6 @@
         ]
           .map((x) => `<option value="${esc(x)}">`)
           .join("");
-        stage();
         renderSupplierDebts();
         let a = filtered(),
           qty = sum(a, (r) => +r.qty),
@@ -5493,7 +5421,6 @@
         $("kTopLossUnit").textContent =
           lossByUnit[0]?.total > 0 ? lossByUnit[0].unit : "—";
         renderUnitSummary();
-        renderUnitDetails();
         renderLossAnalytics();
         lossHistoryPage = 0;
         renderLossHistory();
@@ -8176,9 +8103,7 @@
         $("cSec").value = cfg.sec;
         for (const k of ["logoChok", "logoGrupo"]) {
           if (cfg[k]) $(k).src = cfg[k];
-          document.querySelector(`[data-logo=${k}]`).src = $(k).src;
         }
-        $("stageWatermark").src = $("logoGrupo").src;
         syncBrandAssets();
       }
       function syncBrandAssets() {
@@ -8222,7 +8147,6 @@
         try {
           await saveAppSettings();
           applyCfg();
-          stop();
           toast("Configurações salvas no Supabase.");
         } catch (error) {
           toast(`Falha ao salvar configurações: ${error.message || error}`);
@@ -8256,89 +8180,6 @@
             toast("Tela cheia bloqueada pelo navegador."),
           );
         else toast("Este aparelho não permite tela cheia.");
-      }
-      let at = 0,
-        timer = null;
-      function stageUnits() {
-        const selected = $("fUnit").value;
-        return selected ? units.filter((unit) => unit === selected) : units;
-      }
-      function renderLossBars() {
-        const visibleUnits = stageUnits(),
-          periodRecords = filtered(),
-          values = visibleUnits.map((unit) => ({
-            unit,
-            value: sum(
-              periodRecords.filter((record) => record.unit === unit),
-              (record) => record.qty * record.cost,
-            ),
-          })),
-          max = Math.max(1, ...values.map((entry) => entry.value));
-        $("lossBars").innerHTML = visibleUnits.length
-          ? values
-              .map(({ unit, value }) => {
-                const percent = (value / max) * 100,
-                  percentLabel = percent.toLocaleString("pt-BR", {
-                    maximumFractionDigits: 1,
-                  });
-                return `<div class="barrow">
-                  <span>${esc(unit)}</span>
-                  <div class="track loss-track" role="progressbar" aria-label="Perdas em ${esc(unit)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}" aria-valuetext="${money(value)}">
-                    <div class="fill loss-fill" style="width:${percent}%"></div>
-                  </div>
-                  <b>${money(value)}</b>
-                  <span class="loss-percent">${percentLabel}%</span>
-                </div>`;
-              })
-              .join("")
-          : '<p class="sub">Nenhuma unidade para exibir.</p>';
-      }
-      function stage() {
-        const a = filtered(),
-          loss = (l) => sum(l, (r) => r.qty * r.cost);
-        renderLossBars();
-        const bar = (x, m) =>
-          `<div class="barrow"><span>${esc(x.name)}</span><div class="track"><div class="fill" style="width:${(x.v / m) * 100}%"></div></div><b>${money(x.v)}</b></div>`;
-        const visibleUnits = stageUnits();
-        if (!visibleUnits.length) {
-          $("sName").textContent = "Nenhuma unidade cadastrada";
-          $("sLoss").textContent = money(0);
-          $("sInfo").textContent = "Cadastre uma unidade para informar perdas.";
-          $("sTop").innerHTML = "";
-          return;
-        }
-        at =
-          ((at % visibleUnits.length) + visibleUnits.length) %
-          visibleUnits.length;
-        const u = visibleUnits[at],
-          l = a.filter((r) => r.unit === u);
-        $("sName").textContent = u;
-        $("sLoss").textContent = money(loss(l));
-        $("sInfo").textContent =
-          `${l.length} ocorrência(s) filtrada(s), ${sum(l, (r) => +r.qty)} item(ns). Unidade ${at + 1} de ${visibleUnits.length}.`;
-        const p = [...new Set(l.map((r) => r.product))]
-          .map((n) => ({ name: n, v: loss(l.filter((r) => r.product === n)) }))
-          .sort((x, y) => y.v - x.v)
-          .slice(0, 3);
-        $("sTop").innerHTML =
-          p.map((x) => bar(x, p[0].v || 1)).join("") ||
-          "<p>Sem perdas no período.</p>";
-      }
-      function step(n) {
-        const visibleUnits = stageUnits();
-        if (!visibleUnits.length) return;
-        at = (at + n + visibleUnits.length) % visibleUnits.length;
-        stage();
-      }
-      function stop() {
-        clearInterval(timer);
-        timer = null;
-        $("playBtn").textContent = "▶ Alternar lojas";
-      }
-      function play() {
-        if (timer) return stop();
-        timer = setInterval(() => step(1), cfg.sec * 1000);
-        $("playBtn").textContent = "❚❚ Pausar";
       }
       async function addType(e) {
         e.preventDefault();
@@ -8450,7 +8291,6 @@
           "registros",
           "relatorios",
         ].includes(p);
-        if (p !== "relatorios") stop();
         scrollTo(0, 0);
       }
       addEventListener("hashchange", route);
@@ -8645,7 +8485,6 @@
         current = "";
         $("menu").open = false;
         showLoginMessage("");
-        stop();
         if (appSessionId) {
           try {
             const { error } = await supabaseClient.rpc("close_user_session", {
